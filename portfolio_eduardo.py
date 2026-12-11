@@ -99,6 +99,37 @@ st.markdown("""
         justify-content: center;
         gap: 2rem;
     }
+
+    /* MENU DE NAVEGAÇÃO SOB DEMANDA (Visual de Abas) */
+    .st-key-menu_navegacao div[role="radiogroup"] {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        border-bottom: 1px solid #334155;
+        padding-bottom: 10px;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+    .st-key-menu_navegacao label[data-baseweb="radio"] > div:first-child {
+        display: none !important; /* Esconde a bolinha do radio */
+    }
+    .st-key-menu_navegacao label[data-baseweb="radio"] p {
+        font-size: 1.05rem !important;
+        font-weight: 600 !important;
+        color: #64748b !important;
+        padding: 6px 12px;
+        border-radius: 8px;
+        transition: color 0.2s, background-color 0.2s;
+    }
+    .st-key-menu_navegacao label[data-baseweb="radio"]:has(input:checked) p {
+        color: #38bdf8 !important;
+        background-color: rgba(56, 189, 248, 0.12);
+    }
+    .st-key-menu_navegacao label[data-baseweb="radio"]:hover p {
+        color: #e2e8f0 !important;
+    }
+
+    }
     div[data-baseweb="tab"] {
         font-size: 1.1rem;
         font-weight: 600;
@@ -164,10 +195,11 @@ def gerar_preview_pdf(caminho_pdf):
         try:
             doc = fitz.open(caminho_pdf)
             pagina = doc.load_page(0)
-            pix = pagina.get_pixmap(matrix=fitz.Matrix(1.5, 1.5))
-            img_b64 = base64.b64encode(pix.tobytes("png")).decode("utf-8")
+            # Escala 0.8 + JPEG qualidade 75: ideal para cards de 200px de altura
+            pix = pagina.get_pixmap(matrix=fitz.Matrix(0.8, 0.8), alpha=False)
+            img_b64 = base64.b64encode(pix.tobytes("jpeg", jpg_quality=75)).decode("utf-8")
             doc.close()
-            return f"data:image/png;base64,{img_b64}"
+            return f"data:image/jpeg;base64,{img_b64}"
         except Exception:
             pass
     return "https://placehold.co/400x250/1e3a8a/ffffff?text=Projeto"
@@ -202,6 +234,18 @@ if img_geral_b64:
         </style>
     """, unsafe_allow_html=True)
 
+@st.cache_data
+def renderizar_paginas_pdf_popup(caminho_pdf):
+    doc = fitz.open(caminho_pdf)
+    imagens_html = ""
+    for num_pagina in range(len(doc)):
+        pagina = doc.load_page(num_pagina)
+        pix = pagina.get_pixmap(matrix=fitz.Matrix(1.5, 1.5), alpha=False)
+        img_b64 = base64.b64encode(pix.tobytes("jpeg", jpg_quality=80)).decode("utf-8")
+        imagens_html += f'<img src="data:image/jpeg;base64,{img_b64}" loading="lazy" style="width: 75%; height: auto; border-radius: 6px; box-shadow: 0 8px 25px rgba(0,0,0,0.6); margin-bottom: 24px; display: block;" />'
+    doc.close()
+    return imagens_html
+
 @st.dialog("📄 Detalhes do Projeto - Resumo Completo", width="large")
 def abrir_popup_pdf(caminho_pdf, titulo=""):
     if titulo:
@@ -210,14 +254,7 @@ def abrir_popup_pdf(caminho_pdf, titulo=""):
         st.error(f"Arquivo PDF não encontrado no caminho:\n`{caminho_pdf}`")
         return
     try:
-        doc = fitz.open(caminho_pdf)
-        imagens_html = ""
-        for num_pagina in range(len(doc)):
-            pagina = doc.load_page(num_pagina)
-            pix = pagina.get_pixmap(matrix=fitz.Matrix(2.5, 2.5))
-            img_b64 = base64.b64encode(pix.tobytes("png")).decode("utf-8")
-            imagens_html += f'<img src="data:image/png;base64,{img_b64}" style="width: 75%; height: auto; border-radius: 6px; box-shadow: 0 8px 25px rgba(0,0,0,0.6); margin-bottom: 24px; display: block;" />'
-        doc.close()
+        imagens_html = renderizar_paginas_pdf_popup(caminho_pdf)
 
         html_viewer = """
         <!DOCTYPE html>
@@ -225,61 +262,15 @@ def abrir_popup_pdf(caminho_pdf, titulo=""):
         <head>
             <script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
             <style>
-                body, html {
-                    margin: 0;
-                    padding: 0;
-                    background-color: #0f172a;
-                    border-radius: 10px;
-                    overflow: hidden;
-                    font-family: sans-serif;
-                }
-                #viewport {
-                    width: 100%;
-                    height: 550px;
-                    overflow-y: scroll;
-                    overflow-x: hidden;
-                    box-sizing: border-box;
-                }
+                body, html { margin: 0; padding: 0; background-color: #0f172a; border-radius: 10px; overflow: hidden; font-family: sans-serif; }
+                #viewport { width: 100%; height: 550px; overflow-y: auto !important; overflow-x: hidden; box-sizing: border-box; }
                 #viewport::-webkit-scrollbar { width: 12px; }
                 #viewport::-webkit-scrollbar-track { background: #0f172a; border-radius: 0 10px 10px 0; }
                 #viewport::-webkit-scrollbar-thumb { background: #475569; border-radius: 6px; border: 2px solid #0f172a; }
                 #viewport::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
-                #zoom-container {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    justify-content: flex-start;
-                    width: 100%;
-                    padding: 25px 0;
-                    transform-origin: center top;
-                }
-                .dica-zoom {
-                    position: fixed;
-                    bottom: 12px;
-                    left: 15px;
-                    background: rgba(30, 41, 59, 0.9);
-                    color: #94a3b8;
-                    padding: 6px 12px;
-                    border-radius: 6px;
-                    font-size: 12px;
-                    pointer-events: none;
-                    border: 1px solid #334155;
-                    z-index: 99;
-                }
-                .btn-reset {
-                    position: fixed;
-                    bottom: 12px;
-                    right: 25px;
-                    background: #2563eb;
-                    color: white;
-                    border: none;
-                    padding: 6px 14px;
-                    border-radius: 6px;
-                    font-size: 12px;
-                    font-weight: 600;
-                    cursor: pointer;
-                    z-index: 99;
-                }
+                #zoom-container { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; width: 100%; padding: 25px 0; transform-origin: center top; }
+                .dica-zoom { position: fixed; bottom: 12px; left: 15px; background: rgba(30, 41, 59, 0.9); color: #94a3b8; padding: 6px 12px; border-radius: 6px; font-size: 12px; pointer-events: none; border: 1px solid #334155; z-index: 99; }
+                .btn-reset { position: fixed; bottom: 12px; right: 25px; background: #2563eb; color: white; border: none; padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; z-index: 99; }
                 .btn-reset:hover { background: #3b82f6; }
             </style>
         </head>
@@ -292,9 +283,7 @@ def abrir_popup_pdf(caminho_pdf, titulo=""):
             <script>
                 const elem = document.getElementById('zoom-container');
                 const viewport = document.getElementById('viewport');
-                const panzoom = Panzoom(elem, {
-                    maxScale: 6, minScale: 0.5, step: 1.5, contain: false, canvas: false
-                });
+                const panzoom = Panzoom(elem, { maxScale: 6, minScale: 0.5, step: 1.5, contain: false, canvas: false, overflow: 'auto'});
                 viewport.addEventListener('wheel', function(event) {
                     if (event.ctrlKey) {
                         event.preventDefault();
@@ -423,27 +412,32 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-aba_visao_geral, aba_lidar, aba_mapas, aba_projetos, aba_bacia, aba_certificados = st.tabs([
-    "📊 Overview", 
-    "🧊 3D Visualization (LiDAR / STL)", 
-    "🗺️ WebGIS", 
+abas = [
+    "📊 Overview",
+    "🧊 3D Visualization (LiDAR / STL)",
+    "🗺️ WebGIS",
     "📁 Past Projects",
     "⛰️ Watershed",
     "🏆 Certificates"
-])
+]
 
-with aba_visao_geral:
+aba_ativa = st.radio(
+    "Navigation",
+    abas,
+    horizontal=True,
+    label_visibility="collapsed",
+    key="menu_navegacao"
+)
+
+if aba_ativa == "📊 Overview":
     st.markdown("### Highlights")
     col1, col2, col3, col4 = st.columns(4)
 
     def mostrar_destaque(caminho):
-        try:
-            if caminho.lower().endswith(".gif"):
-                st.image(caminho, use_container_width=True)
-            else:
-                st.image(Image.open(caminho), use_container_width=True)
-        except Exception as e:
-            st.error(f"Erro ao carregar {caminho}: {e}")
+        if os.path.exists(caminho):
+            st.image(caminho, use_container_width=True)
+        else:
+            st.error(f"Arquivo não encontrado: {caminho}")
 
     with col1:
         mostrar_destaque("Data/Images/Plots_ID.png")
@@ -536,7 +530,7 @@ with aba_visao_geral:
     """
     components.html(mapa_html, height=450)
 
-with aba_lidar:
+if aba_ativa == "🧊 3D Visualization (LiDAR / STL)":
     st.markdown("### Visualização de Modelos 3D")
     
     @st.cache_data
@@ -684,7 +678,7 @@ with aba_lidar:
             fig_obj.update_layout(height=550, margin=dict(l=0, r=0, b=0, t=0), paper_bgcolor='#1e293b', scene=dict(aspectmode='manual', aspectratio=dict(x=1, y=1, z=1.8), camera=camara_fixa))
             st.plotly_chart(fig_obj, use_container_width=True, height=550, key="plot_obj")
 
-with aba_mapas:
+if aba_ativa == "🗺️ WebGIS":
     st.markdown("### Interactive WebGIS")
     st.write("Explore the interactive maps and spatial analyses directly in the interface below:")
     
@@ -710,7 +704,7 @@ with aba_mapas:
     """
     components.html(codigo_mapa, height=640)
 
-with aba_projetos:
+if aba_ativa == "📁 Past Projects":
     st.markdown("### Past Projects")
     
     CAMINHO_PDF_TOPOGRAFIA = "Data/Projects summary/BANNER_BES.pdf"
@@ -796,7 +790,8 @@ with aba_projetos:
         </div>
         """, unsafe_allow_html=True)
         if st.button("Ver detalhes →", key="btn_pdf_ecologia"): abrir_popup_pdf(CAMINHO_PDF_ECOLOGIA, "Landscape Ecology Workshop")
-with aba_bacia:
+
+if aba_ativa == "⛰️ Watershed":
     col_titulo, col_info = st.columns([2, 1])
     with col_titulo:
         st.markdown("### ⛰️ Modelo Digital de Terreno (MDT) em 3D")
@@ -1016,7 +1011,7 @@ def renderizar_pdf_certificado_html(caminho_pdf):
         return None
 
 
-with aba_certificados:
+if aba_ativa == "🏆 Certificates":
     st.markdown("### 🏆 Certificates & Credentials")
 
     PASTA_CERTIFICADOS = "Data/Certificates"
