@@ -98,6 +98,36 @@ st.markdown("""
         background-color: transparent;
         justify-content: center;
         gap: 2rem;
+
+    /* MENU DE NAVEGAÇÃO SOB DEMANDA (Visual de Abas) */
+    .st-key-menu_navegacao div[role="radiogroup"] {
+        display: flex;
+        justify-content: center;
+        gap: 1.5rem;
+        border-bottom: 1px solid #334155;
+        padding-bottom: 10px;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+    .st-key-menu_navegacao label[data-baseweb="radio"] > div:first-child {
+        display: none !important; /* Esconde a bolinha do radio */
+    }
+    .st-key-menu_navegacao label[data-baseweb="radio"] p {
+        font-size: 1.05rem !important;
+        font-weight: 600 !important;
+        color: #64748b !important;
+        padding: 6px 12px;
+        border-radius: 8px;
+        transition: color 0.2s, background-color 0.2s;
+    }
+    .st-key-menu_navegacao label[data-baseweb="radio"]:has(input:checked) p {
+        color: #38bdf8 !important;
+        background-color: rgba(56, 189, 248, 0.12);
+    }
+    .st-key-menu_navegacao label[data-baseweb="radio"]:hover p {
+        color: #e2e8f0 !important;
+    }
+
     }
     div[data-baseweb="tab"] {
         font-size: 1.1rem;
@@ -423,16 +453,24 @@ st.markdown(f"""
 </div>
 """, unsafe_allow_html=True)
 
-aba_visao_geral, aba_lidar, aba_mapas, aba_projetos, aba_bacia, aba_certificados = st.tabs([
-    "📊 Overview", 
-    "🧊 3D Visualization (LiDAR / STL)", 
-    "🗺️ WebGIS", 
+abas = [
+    "📊 Overview",
+    "🧊 3D Visualization (LiDAR / STL)",
+    "🗺️ WebGIS",
     "📁 Past Projects",
     "⛰️ Watershed",
     "🏆 Certificates"
-])
+]
 
-with aba_visao_geral:
+aba_ativa = st.radio(
+    "Navigation",
+    abas,
+    horizontal=True,
+    label_visibility="collapsed",
+    key="menu_navegacao"
+)
+
+if aba_ativa == "📊 Overview":
     st.markdown("### Highlights")
     col1, col2, col3, col4 = st.columns(4)
 
@@ -536,7 +574,7 @@ with aba_visao_geral:
     """
     components.html(mapa_html, height=450)
 
-with aba_lidar:
+if aba_ativa == "🧊 3D Visualization (LiDAR / STL)":
     st.markdown("### Visualização de Modelos 3D")
     
     @st.cache_data
@@ -684,7 +722,7 @@ with aba_lidar:
             fig_obj.update_layout(height=550, margin=dict(l=0, r=0, b=0, t=0), paper_bgcolor='#1e293b', scene=dict(aspectmode='manual', aspectratio=dict(x=1, y=1, z=1.8), camera=camara_fixa))
             st.plotly_chart(fig_obj, use_container_width=True, height=550, key="plot_obj")
 
-with aba_mapas:
+if aba_ativa == "🧊 3D Visualization (LiDAR / STL)":
     st.markdown("### Interactive WebGIS")
     st.write("Explore the interactive maps and spatial analyses directly in the interface below:")
     
@@ -710,7 +748,7 @@ with aba_mapas:
     """
     components.html(codigo_mapa, height=640)
 
-with aba_projetos:
+if aba_ativa == "📁 Past Projects":
     st.markdown("### Past Projects")
     
     CAMINHO_PDF_TOPOGRAFIA = "Data/Projects summary/BANNER_BES.pdf"
@@ -796,7 +834,8 @@ with aba_projetos:
         </div>
         """, unsafe_allow_html=True)
         if st.button("Ver detalhes →", key="btn_pdf_ecologia"): abrir_popup_pdf(CAMINHO_PDF_ECOLOGIA, "Landscape Ecology Workshop")
-with aba_bacia:
+
+if aba_ativa == "⛰️ Watershed":
     col_titulo, col_info = st.columns([2, 1])
     with col_titulo:
         st.markdown("### ⛰️ Modelo Digital de Terreno (MDT) em 3D")
@@ -1016,7 +1055,7 @@ def renderizar_pdf_certificado_html(caminho_pdf):
         return None
 
 
-with aba_certificados:
+if aba_ativa == "🏆 Certificates":
     st.markdown("### 🏆 Certificates & Credentials")
 
     PASTA_CERTIFICADOS = "Data/Certificates"
