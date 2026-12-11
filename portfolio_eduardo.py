@@ -70,6 +70,15 @@ st.markdown("""
         margin-bottom: 0px;
         color: #f8fafc;
         transition: transform 0.2s, box-shadow 0.2s;
+        height: 455px !important;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Garante que títulos de 1 ou 2 linhas ocupem a mesma altura */
+    .custom-card-com-botao h4 {
+        min-height: 56px;
     }
 
     /* Sobe APENAS o card e o botão da coluna onde o mouse está */
@@ -321,28 +330,94 @@ def abrir_guia_tucupi():
 CAMINHO_BANNER_FUNDO = "Data/Images/background.jpg"
 img_fundo_b64 = carregar_imagem_fundo(CAMINHO_BANNER_FUNDO)
 
+CAMINHO_AVATAR = "Data/Images/Foto_de_perfil.jpg"
+img_avatar_b64 = carregar_imagem_fundo(CAMINHO_AVATAR)
+
+if img_avatar_b64:
+    html_avatar = f'<img src="{img_avatar_b64}" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid #bfdbfe; display: block;">'
+else:
+    html_avatar = '<div style="width: 120px; height: 120px; background-color: #93c5fd; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #1e3a8a; font-weight: bold; border: 4px solid #bfdbfe;">E</div>'
+
 if img_fundo_b64:
     estilo_fundo_hero = f"background-image: linear-gradient(rgba(15, 23, 42, 0.55), rgba(30, 58, 138, 0.70)), url('{img_fundo_b64}'); background-size: cover; background-position: center center; background-repeat: no-repeat;"
 else:
     estilo_fundo_hero = "background-color: #1e3a8a;"
 
 st.markdown(f"""
+<style>
+    #toggle-contact {{ display: none; }}
+    .contact-modal-overlay {{
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(4px);
+        z-index: 999999;
+        align-items: center;
+        justify-content: center;
+    }}
+    #toggle-contact:checked ~ .contact-modal-overlay {{
+        display: flex;
+    }}
+    .contact-modal-box {{
+        background-color: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 15px;
+        padding: 24px;
+        width: 90%;
+        max-width: 440px;
+        color: #f8fafc;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        position: relative;
+    }}
+    .contact-close-btn {{
+        position: absolute;
+        top: 14px;
+        right: 18px;
+        font-size: 1.3rem;
+        color: #94a3b8;
+        cursor: pointer;
+        font-weight: bold;
+    }}
+    .contact-close-btn:hover {{ color: #f8fafc; }}
+</style>
+
+<input type="checkbox" id="toggle-contact">
+
 <div class="hero-section" style="{estilo_fundo_hero}">
-    <div style="display: flex; align-items: center; gap: 2rem; max-width: 1200px; margin: 0 auto;">
-        <div style="flex-shrink: 0;">
-            <div style="width: 120px; height: 120px; background-color: #93c5fd; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #1e3a8a; font-weight: bold; border: 4px solid #bfdbfe;">
-                E
-            </div>
-        </div>
+    <div style="display: flex; flex-direction: row; align-items: center; gap: 2rem; max-width: 1200px; margin: 0 auto;">
+        <div style="flex-shrink: 0;">{html_avatar}</div>
         <div>
             <h1 style="margin: 0; font-size: 2.5rem;">Eduardo O. Toledo</h1>
-            <h3 style="margin: 0.5rem 0; color: #93c5fd !important; font-weight: 400;">Geoprocessing Specialist, GIS & LiDAR</h3>
+            <h3 style="margin: 0.5rem 0; color: #93c5fd !important; font-weight: 400;">Geoprocessing Specialist, GIS and LiDAR</h3>
             <p style="margin-top: 1rem; max-width: 600px; opacity: 0.9;">Transforming spatial data into clear visualizations.</p>
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; align-items: center;">
-                <span style="background-color: #60a5fa; padding: 0.5rem 1.5rem; border-radius: 20px; font-weight: bold; cursor: pointer;">Contact</span>
+                <label for="toggle-contact" style="background-color: #60a5fa; padding: 0.5rem 1.5rem; border-radius: 20px; font-weight: bold; cursor: pointer; color: #f8fafc; margin: 0;">Contact</label>
                 <span style="background-color: #60a5fa; padding: 0.5rem 1.5rem; border-radius: 20px; font-weight: bold; cursor: pointer;">Curriculum</span>
                 <a href="https://www.linkedin.com/in/eduardo-oliveira-toledo-790a4a276" target="_blank" style="background-color: #60a5fa; padding: 0.5rem 1.5rem; border-radius: 20px; font-weight: bold; cursor: pointer; text-decoration: none; color: #f8fafc;">LinkedIn</a>
             </div>
+        </div>
+    </div>
+</div>
+
+<div class="contact-modal-overlay">
+    <div class="contact-modal-box">
+        <label for="toggle-contact" class="contact-close-btn">✕</label>
+        <h3 style="margin: 0 0 8px 0; color: #f8fafc;">📬 Contact</h3>
+        <p style="font-size: 0.95rem; margin-bottom: 16px; color: #cbd5e1;">
+            Feel free to reach out via email or phone:
+        </p>
+        <div style="background-color: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px; margin-bottom: 12px;">
+            <p style="margin: 0; font-size: 0.85rem; color: #94a3b8;">📧 Email</p>
+            <a href="mailto:eduardo.oliveira.toledo.4@gmail.com" style="font-size: 1rem; color: #38bdf8; text-decoration: none; font-weight: 600;">
+                eduardo.oliveira.toledo.4@gmail.com
+            </a>
+        </div>
+        <div style="background-color: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 14px;">
+            <p style="margin: 0; font-size: 0.85rem; color: #94a3b8;">📱 Phone / WhatsApp</p>
+            <a href="https://wa.me/5519989705330" target="_blank" style="font-size: 1rem; color: #38bdf8; text-decoration: none; font-weight: 600;">
+                +55 19 98970-5330
+            </a>
         </div>
     </div>
 </div>
@@ -353,45 +428,42 @@ aba_visao_geral, aba_lidar, aba_mapas, aba_projetos, aba_bacia, aba_certificados
     "🧊 3D Visualization (LiDAR / STL)", 
     "🗺️ WebGIS", 
     "📁 Past Projects",
-    "⛰️ Watershed 3D",
+    "⛰️ Watershed",
     "🏆 Certificates"
 ])
 
 with aba_visao_geral:
     st.markdown("### Highlights")
     col1, col2, col3, col4 = st.columns(4)
-    
+
+    def mostrar_destaque(caminho):
+        try:
+            if caminho.lower().endswith(".gif"):
+                st.image(caminho, use_container_width=True)
+            else:
+                st.image(Image.open(caminho), use_container_width=True)
+        except Exception as e:
+            st.error(f"Erro ao carregar {caminho}: {e}")
+
     with col1:
-        try:
-            st.image(Image.open("Data/Images/Plots_ID.png"), use_container_width=True)
-        except Exception as e:
-            st.error(f"Erro ao carregar a imagem do Projeto A: {e}")
-            
-        st.image("https://placehold.co/400x300/3b82f6/ffffff?text=WebGIS", use_container_width=True)
-        
+        mostrar_destaque("Data/Images/Plots_ID.png")
+        mostrar_destaque("Data/Images/vassununga.jpeg")
+        mostrar_destaque("Data/Images/workshop.jpg")
+
     with col2:
-        st.image("https://placehold.co/400x300/60a5fa/ffffff?text=Satélite", use_container_width=True)
-        try:
-            st.image(Image.open("Data/Images/ground_segmentation_and_dtm.png"), use_container_width=True)
-        except Exception as e:
-            st.error(f"Erro ao carregar a imagem de segmentação: {e}")
-            
+        mostrar_destaque("Data/Images/tcc.jpeg")
+        mostrar_destaque("Data/Images/ground_segmentation_and_dtm.png")
+        mostrar_destaque("Data/Images/paisagem.jpeg")
+
+    
     with col3:
-        try:
-            st.image(Image.open("Data/Images/Comparacao_DAP_Global.png"), use_container_width=True)
-        except Exception as e:
-            st.error(f"Erro: {e}")
-        try:
-            st.image(Image.open("Data/Mapas/Mapa_TCC_IPE.png"), use_container_width=True)
-        except Exception as e:
-            st.error(f"Erro: {e}")
-            
+        mostrar_destaque("Data/Images/Comparacao_DAP_Global.png")
+        mostrar_destaque("Data/Mapas/Mapa_TCC_IPE.png")
+        mostrar_destaque("Data/Images/bes.jpeg")
+
     with col4:
-        try:
-            st.image(Image.open("Data/Images/patriarca_qsm.png"), use_container_width=True)
-        except Exception as e:
-            st.error(f"Erro: {e}")
-        st.image("https://placehold.co/400x200/bfdbfe/1e3a8a?text=Dados", use_container_width=True)
+        mostrar_destaque("Data/Images/patriarca_qsm.png")
+        mostrar_destaque("Data/Images/dji.jpeg")
 
     st.markdown("---")
     st.markdown("### Area of Activity")
@@ -646,7 +718,8 @@ with aba_projetos:
     CAMINHO_PDF_CADASTRO = "Data/Projects summary/Apresentação Summit MapBiomas.pdf"
     CAMINHO_PDF_PROCESSAMENTO = "Data/Projects summary/Submissao_SBSR.pdf"
     CAMINHO_PDF_GEOREFERENCIAMENTO = "Data/Projects summary/Apresentação LARM Eduardo Ingles.pdf"
-    
+    CAMINHO_PDF_ECOLOGIA = "Data/Projects summary/ecologia.pdf"
+
     p_col1, p_col2, p_col3 = st.columns(3)
     
     with p_col1:
@@ -713,15 +786,16 @@ with aba_projetos:
         if st.button("Ver detalhes →", key="btn_pdf_geo"): abrir_popup_pdf(CAMINHO_PDF_GEOREFERENCIAMENTO, "Georeferencing")
 
     with p_col6:
+        capa_ecologia = gerar_preview_pdf(CAMINHO_PDF_ECOLOGIA)
         st.markdown(f"""
-        <div class="custom-card" style="background-color: #1e293b; color: white;">
-            <img src="https://placehold.co/400x250/1e40af/ffffff?text=Projeto" style="width:100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 10px;">
-            <h4 style="margin:0; color: white;">Forest Restoration Workshop Organization</h4>
-            <div style="height: 4px; width: 40px; background-color: #60a5fa; margin: 10px 0;"></div>
-            <p style="color: #94a3b8; font-size: 0.9rem;">Technical summary focused on the geospatial methodologies applied.</p>
+        <div class="custom-card-com-botao">
+            <img src="{capa_ecologia}" style="width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 8px; margin-bottom: 10px;">
+            <h4 style="margin:0;">Landscape Ecology Workshop Presentation</h4>
+            <div style="height: 4px; width: 40px; background-color: #2563eb; margin: 10px 0;"></div>
+            <p style="color: #64748b; font-size: 0.9rem;">Intensive practical class on landscape ecology modeling, ecological corridors, and spatial connectivity.</p>
         </div>
         """, unsafe_allow_html=True)
-
+        if st.button("Ver detalhes →", key="btn_pdf_ecologia"): abrir_popup_pdf(CAMINHO_PDF_ECOLOGIA, "Landscape Ecology Workshop")
 with aba_bacia:
     col_titulo, col_info = st.columns([2, 1])
     with col_titulo:
@@ -955,7 +1029,7 @@ with aba_certificados:
             "local": "Piracicaba, São Paulo, Brazil",
             "categoria": "Oral Presentation",
             "descricao": "Delivered an oral presentation titled \"Quantitative Structure Modeling Using LiDAR of the Patriarch (Cariniana legalis) in Vassununga State Park\" at the 34th SIICUSP. The study used Aerial Laser Scanning (DJI Matrice 350 with a Zenmuse L2 sensor), CloudCompare, and the TreeQSM algorithm in MATLAB to generate a 3D structural model of the tree and estimate its volume (255.18 m³), aboveground biomass, and carbon stock.",
-            "arquivo": f"{PASTA_CERTIFICADOS}/siicusp_2026.pdf"
+            "arquivo": f"{PASTA_CERTIFICADOS}/siicusp.pdf"
         },
         {
             "titulo": "Workshop Speaker — Latin American Regional Meeting (LARM / IFSA)",
