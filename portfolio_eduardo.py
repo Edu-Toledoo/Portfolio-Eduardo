@@ -446,7 +446,7 @@ if aba_ativa == "📊 Overview":
 
     with col2:
         mostrar_destaque("Data/Images/tcc.jpeg")
-        mostrar_destaque("Data/Images/ground_segmentation_and_dtm.png")
+        mostrar_destaque("Data/Images/summit.gif")
         mostrar_destaque("Data/Images/paisagem.jpeg")
 
     
@@ -457,7 +457,7 @@ if aba_ativa == "📊 Overview":
 
     with col4:
         mostrar_destaque("Data/Images/patriarca_qsm.png")
-        mostrar_destaque("Data/Images/dji.jpeg")
+        mostrar_destaque("Data/Images/dji.gif")
 
     st.markdown("---")
     st.markdown("### Area of Activity")
