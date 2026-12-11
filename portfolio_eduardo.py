@@ -186,6 +186,68 @@ st.markdown("""
         overflow: hidden !important;
         padding-bottom: 0.5rem !important;
     }
+
+    /* 8. ADAPTAÇÃO PARA CELULAR (Telas até 768px) */
+    @media (max-width: 768px) {
+        /* Corrige o bug de zoom/travamento do fundo fixo no celular */
+        .stApp {
+            background-attachment: scroll !important;
+        }
+
+        /* Cabeçalho: empilha foto em cima do texto e centraliza tudo */
+        .hero-section {
+            padding: 2rem 1rem !important;
+            margin-top: -2rem !important;
+            margin-bottom: 1rem !important;
+        }
+        .hero-section > div {
+            flex-direction: column !important;
+            text-align: center !important;
+            gap: 1rem !important;
+        }
+        .hero-section img {
+            width: 95px !important;
+            height: 95px !important;
+        }
+        .hero-section h1 {
+            font-size: 1.75rem !important;
+        }
+        .hero-section h3 {
+            font-size: 1.05rem !important;
+        }
+        /* Botões Contact, Curriculum e LinkedIn centralizados e quebrando linha se precisar */
+        .hero-section > div > div:last-child > div {
+            justify-content: center !important;
+            flex-wrap: wrap !important;
+            gap: 0.6rem !important;
+        }
+
+        /* Menu de navegação mais compacto no celular */
+        .st-key-menu_navegacao div[role="radiogroup"] {
+            gap: 0.4rem !important;
+            padding-bottom: 8px !important;
+            margin-bottom: 1rem !important;
+        }
+        .st-key-menu_navegacao label[data-baseweb="radio"] p {
+            font-size: 0.85rem !important;
+            padding: 5px 8px !important;
+        }
+
+        /* Cards de Past Projects com altura automática para não cortar texto */
+        .custom-card-com-botao {
+            height: auto !important;
+            padding: 14px 14px 55px 14px !important;
+        }
+        .custom-card-com-botao h4 {
+            min-height: auto !important;
+        }
+
+        /* Pop-up de PDF aproveitando quase toda a largura da tela */
+        div[data-testid="stDialog"] div[role="dialog"] {
+            width: 96vw !important;
+            max-width: 96vw !important;
+        }
+    }
     </style>
 """, unsafe_allow_html=True)
 
@@ -563,6 +625,19 @@ if aba_ativa == "📊 Overview":
                 border-radius: 8px;
                 border: 1px solid #334155;
             }
+        @media (max-width: 768px) {
+            #painel-fotos {
+                width: 180px;
+                right: 8px;
+                top: auto;
+                bottom: 10px;
+                transform: none;
+                padding: 8px;
+            }
+            #painel-galeria img {
+                max-height: 95px;
+            }
+        }
         </style>
     </head>
     <body>
