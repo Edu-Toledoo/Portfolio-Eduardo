@@ -462,14 +462,53 @@ if aba_ativa == "📊 Overview":
     st.markdown("---")
     st.markdown("### Area of Activity")
 
+    import json
+
+    # Coloque aqui as fotos de cada cidade (pode pôr 1 ou mais fotos na lista de cada local)
+    dados_cidades = [
+        {
+            "lat": -22.7390, "lng": -47.6462,
+            "name": "Piracicaba - Brazil", "tag": "ESALQ / USP",
+            "descricao": "Forest Engineering Degree, UAV-LiDAR processing, 3D forest modeling, and ecological restoration projects.",
+            "fotos": [carregar_imagem_fundo("Data/Images/tcc.jpeg"), carregar_imagem_fundo("Data/Images/workshop.jpg")]
+        },
+        {
+            "lat": -23.5505, "lng": -46.6333,
+            "name": "São Paulo - Brazil", "tag": "Summit",
+            "descricao": "Presented: Ecological corridor modeling and spatial connectivity analysis at the MapBiomas User Summit.",
+            "fotos": [carregar_imagem_fundo("Data/Images/vassununga.jpeg")]
+        },
+        {
+            "lat": 40.4168, "lng": -3.7038,
+            "name": "Madrid - Spain", "tag": "UPM / BEPE-FAPESP",
+            "descricao": "Research internship at Universidad Politécnica de Madrid applying graph theory and Conefor to model landscape connectivity.",
+            "fotos": [carregar_imagem_fundo("Data/Images/paisagem.jpeg")]
+        },
+        {
+            "lat": 55.9533, "lng": -3.1883,
+            "name": "Edinburgh - Scotland", "tag": "BES Annual Meeting",
+            "descricao": "Poster presentation on ecological corridor modeling and environmental offsets at the British Ecological Society Annual Meeting.",
+            "fotos": [carregar_imagem_fundo("Data/Images/bes.jpeg")]
+        }
+    ]
+
+    # Remove caminhos vazios caso alguma foto ainda não exista na pasta
+    for c in dados_cidades:
+        c["fotos"] = [f for f in c["fotos"] if f]
+
     mapa_html = """
     <!DOCTYPE html>
     <html>
     <head>
         <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.32.1/dist/globe.gl.min.js"></script>
         <style>
-            body, html { margin: 0; padding: 0; width: 100%; height: 450px; background-color: transparent; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-            #globeViz { width: 100%; height: 450px; display: flex; justify-content: center; align-items: center; }
+            body, html {
+                margin: 0; padding: 0; width: 100%; height: 460px;
+                background-color: transparent; overflow: hidden;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                position: relative;
+            }
+            #globeViz { width: 100%; height: 460px; display: flex; justify-content: center; align-items: center; }
             .scene-tooltip { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
             @keyframes surgirPopup { 0% { opacity: 0; transform: translateY(12px) scale(0.85); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
             .popup-cidade { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(8px); border: 1px solid #38bdf8; border-radius: 12px; padding: 12px 16px; color: #f8fafc; width: 260px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(56, 189, 248, 0.25); animation: surgirPopup 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; pointer-events: none; }
@@ -478,20 +517,81 @@ if aba_ativa == "📊 Overview":
             .popup-tag { background: rgba(56, 189, 248, 0.15); color: #93c5fd; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; }
             .popup-divisor { height: 2px; width: 35px; background-color: #2563eb; margin-bottom: 8px; }
             .popup-texto { font-size: 0.82rem; color: #cbd5e1; line-height: 1.45; margin: 0; white-space: normal; }
+
+            /* Painel de fotos na direita */
+            #painel-fotos {
+                position: absolute;
+                right: 16px;
+                top: 50%;
+                transform: translateY(-50%) translateX(20px);
+                width: 280px;
+                max-height: 420px;
+                background: rgba(15, 23, 42, 0.92);
+                backdrop-filter: blur(10px);
+                border: 1px solid #38bdf8;
+                border-radius: 14px;
+                padding: 14px;
+                box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.25s ease, transform 0.25s ease;
+                z-index: 20;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                overflow: hidden;
+            }
+            #painel-fotos.visivel {
+                opacity: 1;
+                transform: translateY(-50%) translateX(0);
+            }
+            #painel-titulo {
+                font-size: 0.92rem;
+                font-weight: 700;
+                color: #38bdf8;
+                margin: 0;
+            }
+            #painel-galeria {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+            #painel-galeria img {
+                width: 100%;
+                max-height: 180px;
+                object-fit: cover;
+                border-radius: 8px;
+                border: 1px solid #334155;
+            }
         </style>
     </head>
     <body>
         <div id="globeViz"></div>
+        <div id="painel-fotos">
+            <p id="painel-titulo"></p>
+            <div id="painel-galeria"></div>
+        </div>
         <script>
-            const markerData = [
-                { lat: -22.7390, lng: -47.6462, name: 'Piracicaba - Brazil', tag: 'ESALQ / USP', descricao: 'Forest Engineering Degree, UAV-LiDAR processing, 3D forest modeling, and ecological restoration projects.' },
-                { lat: -23.5505, lng: -46.6333, name: 'São Paulo - Brazil', tag: 'Summit', descricao: 'Presented: Ecological corridor modeling and spatial connectivity analysis at the MapBiomas User Summit.' },
-                { lat: 40.4168, lng: -3.7038, name: 'Madrid - Spain', tag: 'UPM / BEPE-FAPESP', descricao: 'Research internship at Universidad Politécnica de Madrid applying graph theory and Conefor to model landscape connectivity.' },
-                { lat: 55.9533, lng: -3.1883, name: 'Edinburgh - Scotland', tag: 'BES Annual Meeting', descricao: 'Poster presentation on ecological corridor modeling and environmental offsets at the British Ecological Society Annual Meeting.' }
-            ];
+            const markerData = __MARKER_DATA__;
             const container = document.getElementById('globeViz');
+            const painel = document.getElementById('painel-fotos');
+            const painelTitulo = document.getElementById('painel-titulo');
+            const painelGaleria = document.getElementById('painel-galeria');
             let globeInstance = null;
             let pontoHover = null;
+
+            function atualizarPainelFotos(ponto) {
+                if (ponto && ponto.fotos && ponto.fotos.length > 0) {
+                    painelTitulo.textContent = '📸 ' + ponto.name;
+                    painelGaleria.innerHTML = ponto.fotos
+                        .map(src => `<img src="${src}" />`)
+                        .join('');
+                    painel.classList.add('visivel');
+                } else {
+                    painel.classList.remove('visivel');
+                }
+            }
+
             function initGlobe(width) {
                 globeInstance = Globe()(container)
                     .globeImageUrl('https://cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg')
@@ -505,10 +605,11 @@ if aba_ativa == "📊 Overview":
                     .onPointHover(hoverPoint => {
                         pontoHover = hoverPoint;
                         container.style.cursor = hoverPoint ? 'pointer' : 'grab';
+                        atualizarPainelFotos(hoverPoint);
                         globeInstance.pointAltitude(globeInstance.pointAltitude()).pointColor(globeInstance.pointColor()).pointRadius(globeInstance.pointRadius());
                     })
                     .width(width)
-                    .height(450);
+                    .height(460);
                 globeInstance.pointOfView({ lat: -18, lng: -48, altitude: 1.4 }, 1000);
                 globeInstance.controls().enableZoom = true;
                 globeInstance.controls().minDistance = 100;
@@ -527,8 +628,9 @@ if aba_ativa == "📊 Overview":
         </script>
     </body>
     </html>
-    """
-    components.html(mapa_html, height=450)
+    """.replace("__MARKER_DATA__", json.dumps(dados_cidades))
+
+    components.html(mapa_html, height=460)
 
 if aba_ativa == "🧊 3D Visualization (LiDAR / STL)":
     st.markdown("### Visualização de Modelos 3D")
@@ -1060,7 +1162,7 @@ if aba_ativa == "🏆 Certificates":
             "local": "Edinburgh, Scotland",
             "categoria": "International Conference",
             "descricao": "Presented the research poster titled \"From Legal Restoration to Functional Corridors: Modeling Landscape Connectivity in São Paulo State, Brazil\" at the British Ecological Society Annual Meeting in Edinburgh, Scotland.",
-            "arquivo": f"{PASTA_CERTIFICADOS}/bes_annual_meeting_2025.pdf"
+            "arquivo": f"{PASTA_CERTIFICADOS}/bes.png"
         },
         {
             "titulo": "Organizing Coordinator — 10th Workshop on Forest Restoration",
