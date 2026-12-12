@@ -76,9 +76,16 @@ st.markdown("""
         flex-direction: column;
     }
 
-    /* Garante que títulos de 1 ou 2 linhas ocupem a mesma altura */
+    /* Garante que títulos de 1 ou 2 linhas ocupem exatamente a mesma altura */
     .custom-card-com-botao h4 {
-        min-height: 56px;
+        min-height: 70px !important;
+        padding: 0 !important;
+        margin: 8px 0 12px 0 !important;
+        line-height: 1.3 !important;
+    }
+
+    .custom-card-com-botao p {
+        margin: 0 !important;
     }
 
     /* Sobe APENAS o card e o botão da coluna onde o mouse está */
@@ -100,42 +107,50 @@ st.markdown("""
         gap: 2rem;
     }
 
-    /* MENU DE NAVEGAÇÃO SOB DEMANDA (Visual de Abas) */
+    /* MENU DE NAVEGAÇÃO SOB DEMANDA (Barra com fundo escuro) */
     .st-key-menu_navegacao div[role="radiogroup"] {
         display: flex;
         justify-content: center;
-        gap: 1.5rem;
-        border-bottom: 1px solid #334155;
-        padding-bottom: 10px;
+        align-items: center;
+        gap: 0.75rem;
+        background-color: rgba(15, 23, 42, 0.90) !important;
+        backdrop-filter: blur(10px);
+        border: 1px solid #334155;
+        border-radius: 14px;
+        padding: 10px 18px;
         margin-bottom: 1.5rem;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
         flex-wrap: wrap;
+    }
+    .st-key-menu_navegacao label[data-baseweb="radio"] {
+        background-color: rgba(30, 41, 59, 0.75);
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 6px 14px !important;
+        margin: 0 !important;
+        transition: all 0.2s ease;
     }
     .st-key-menu_navegacao label[data-baseweb="radio"] > div:first-child {
         display: none !important; /* Esconde a bolinha do radio */
     }
     .st-key-menu_navegacao label[data-baseweb="radio"] p {
-        font-size: 1.05rem !important;
+        font-size: 1rem !important;
         font-weight: 600 !important;
-        color: #64748b !important;
-        padding: 6px 12px;
-        border-radius: 8px;
-        transition: color 0.2s, background-color 0.2s;
+        color: #cbd5e1 !important;
+        margin: 0 !important;
     }
-    .st-key-menu_navegacao label[data-baseweb="radio"]:has(input:checked) p {
-        color: #38bdf8 !important;
-        background-color: rgba(56, 189, 248, 0.12);
+    .st-key-menu_navegacao label[data-baseweb="radio"]:hover {
+        background-color: rgba(51, 65, 85, 0.95);
+        border-color: #475569;
     }
     .st-key-menu_navegacao label[data-baseweb="radio"]:hover p {
-        color: #e2e8f0 !important;
+        color: #ffffff !important;
     }
-
+    .st-key-menu_navegacao label[data-baseweb="radio"]:has(input:checked) {
+        background-color: rgba(56, 189, 248, 0.18) !important;
+        border: 1px solid #38bdf8 !important;
     }
-    div[data-baseweb="tab"] {
-        font-size: 1.1rem;
-        font-weight: 600;
-        color: #64748b !important;
-    }
-    div[data-baseweb="tab"][aria-selected="true"] {
+    .st-key-menu_navegacao label[data-baseweb="radio"]:has(input:checked) p {
         color: #38bdf8 !important;
     }
 
@@ -366,18 +381,6 @@ def abrir_popup_pdf(caminho_pdf, titulo=""):
         st.error(f"Erro ao carregar o PDF: {e}")
 
 
-@st.dialog("📖 Guia de Utilização - LiDAR Processing GUI", width="large")
-def abrir_guia_tucupi():
-    st.markdown("""
-    ### 1. ABA ALS (Processamento Base)
-    * **Motor C++ (`lidR` vs `lasR`):**
-      * `lidR`: Mais completo, suporta todos os algoritmos avançados.
-      * `lasR`: Otimizado para velocidade extrema em C++.
-    * **Denoise (SOR) K/M:** Remove pontos de ruído.
-    * **Filtro de Solo (Ground Filter):** `PTD`, `PMF`, `CSF` e `MCC`.
-    * **Algoritmo DTM & CHM:** Suporte a `TIN`, `KNNIDW`, `Kriging` e `p2r`.
-    """)
-
 CAMINHO_BANNER_FUNDO = "Data/Images/background.jpg"
 img_fundo_b64 = carregar_imagem_fundo(CAMINHO_BANNER_FUNDO)
 
@@ -440,7 +443,7 @@ st.markdown(f"""
         <div style="flex-shrink: 0;">{html_avatar}</div>
         <div>
             <h1 style="margin: 0; font-size: 2.5rem;">Eduardo O. Toledo</h1>
-            <h3 style="margin: 0.5rem 0; color: #93c5fd !important; font-weight: 400;">Geoprocessing Specialist, GIS and LiDAR</h3>
+            <h3 style="margin: 0.5rem 0; color: #93c5fd !important; font-weight: 400;">Forest Engineer specializing in GIS, Remote Sensing, and LiDAR</h3>
             <p style="margin-top: 1rem; max-width: 600px; opacity: 0.9;">Transforming spatial data into clear visualizations.</p>
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; align-items: center;">
                 <label for="toggle-contact" style="background-color: #60a5fa; padding: 0.5rem 1.5rem; border-radius: 20px; font-weight: bold; cursor: pointer; color: #f8fafc; margin: 0;">Contact</label>
@@ -476,11 +479,13 @@ st.markdown(f"""
 
 abas = [
     "📊 Overview",
-    "🧊 3D Visualization (LiDAR / STL)",
+    "🧊 LiDAR Visualization",
     "🗺️ WebGIS",
     "📁 Past Projects",
     "⛰️ Watershed",
-    "🏆 Certificates"
+    "🏆 Certificates",
+    "🎬 Videos",
+    "📸 Photos"
 ]
 
 aba_ativa = st.radio(
@@ -502,24 +507,26 @@ if aba_ativa == "📊 Overview":
             st.error(f"Arquivo não encontrado: {caminho}")
 
     with col1:
-        mostrar_destaque("Data/Images/Plots_ID.png")
-        mostrar_destaque("Data/Images/vassununga.jpeg")
+        mostrar_destaque("Data/Images/summit.gif")
         mostrar_destaque("Data/Images/workshop.jpg")
-
+        mostrar_destaque("Data/Images/upm.jpg")
     with col2:
         mostrar_destaque("Data/Images/tcc.jpeg")
-        mostrar_destaque("Data/Images/summit.gif")
+        mostrar_destaque("Data/Images/vassununga.jpeg")
         mostrar_destaque("Data/Images/paisagem.jpeg")
+        mostrar_destaque("Data/Images/emcampo.jpg")
 
     
     with col3:
-        mostrar_destaque("Data/Images/Comparacao_DAP_Global.png")
         mostrar_destaque("Data/Mapas/Mapa_TCC_IPE.png")
         mostrar_destaque("Data/Images/bes.jpeg")
+        mostrar_destaque("Data/Images/drones.gif")
+        mostrar_destaque("Data/Images/tv.jpg")
 
     with col4:
         mostrar_destaque("Data/Images/patriarca_qsm.png")
         mostrar_destaque("Data/Images/dji.gif")
+        mostrar_destaque("Data/Images/guaxupe.gif")
 
     st.markdown("---")
     st.markdown("### Area of Activity")
@@ -538,19 +545,108 @@ if aba_ativa == "📊 Overview":
             "lat": -23.5505, "lng": -46.6333,
             "name": "São Paulo - Brazil", "tag": "Summit",
             "descricao": "Presented: Ecological corridor modeling and spatial connectivity analysis at the MapBiomas User Summit.",
-            "fotos": [carregar_imagem_fundo("Data/Images/vassununga.jpeg")]
+            "fotos": [carregar_imagem_fundo("Data/Images/summit.jpg")]
         },
         {
             "lat": 40.4168, "lng": -3.7038,
             "name": "Madrid - Spain", "tag": "UPM / BEPE-FAPESP",
             "descricao": "Research internship at Universidad Politécnica de Madrid applying graph theory and Conefor to model landscape connectivity.",
-            "fotos": [carregar_imagem_fundo("Data/Images/paisagem.jpeg")]
+            "fotos": [
+                carregar_imagem_fundo("Data/Images/upm.jpg"),
+                carregar_imagem_fundo("Data/Images/upm2.jpg"),
+            ]
         },
         {
             "lat": 55.9533, "lng": -3.1883,
             "name": "Edinburgh - Scotland", "tag": "BES Annual Meeting",
             "descricao": "Poster presentation on ecological corridor modeling and environmental offsets at the British Ecological Society Annual Meeting.",
             "fotos": [carregar_imagem_fundo("Data/Images/bes.jpeg")]
+        },
+        {
+            "lat": -24.5725, "lng": -49.9281,
+            "name": "FLONA de Piraí do Sul - Brazil", "tag": "ICMBio Volunteer",
+            "descricao": "Volunteered at Piraí do Sul National Forest (Paraná), supporting conservation management, field activities, and environmental monitoring in the Atlantic Forest biome.",
+            "fotos": [carregar_imagem_fundo("Data/Images/piraidosul.jpg")]
+        },
+        {
+            "lat": -20.3494, "lng": -46.6383,
+            "name": "PARNA da Serra da Canastra - Brazil", "tag": "ICMBio Volunteer",
+            "descricao": "Volunteered at Serra da Canastra National Park (Minas Gerais), contributing to conservation initiatives, fieldwork, and biodiversity protection in the Cerrado biome.",
+            "fotos": [carregar_imagem_fundo("Data/Images/canastra.jpg")]
+        },
+        {
+            "lat": -21.7115, "lng": -47.5855,
+            "name": "Vassununga State Park - Brazil", "tag": "LiDAR & 3D Print",
+            "descricao": "Conducted a UAV-LiDAR and TreeQSM study of 'The Patriarch' (<i>Cariniana legalis</i>) to estimate its total volume and aboveground biomass, producing a 3D-printed model presented and delivered to the park management.",
+            "fotos": [
+                carregar_imagem_fundo("Data/Images/entregapatriarca.jpeg"),
+                carregar_imagem_fundo("Data/Images/impressao3d.jpeg"),
+            ]
+        },
+        {
+            "lat": -3.7319, "lng": -38.5267,
+            "name": "Fortaleza - Brazil", "tag": "Upcoming Presentation",
+            "descricao": "Upcoming presentation at the Brazilian Symposium on Remote Sensing (SBSR) of the study \"Traditional Allometry and Quantitative Structure Models: Contrasts in Biomass Measurement in Restored Forests\".",
+            "fotos": [
+                carregar_imagem_fundo("Data/Images/sbsr.jpg")
+            ]
+        },
+        {
+            "lat": -22.5325, "lng": -52.1675,
+            "name": "Pontal do Paranapanema - Brazil", "tag": "IPÊ Partnership",
+            "descricao": "Assisted in a research project in partnership with Instituto IPÊ (Institute for Ecological Research), conducting Terrestrial (TLS) and Aerial Laser Scanning (ALS) data analysis for forest carbon stock assessment.",
+            "fotos": [
+                carregar_imagem_fundo("Data/Mapas/Mapa_TCC_IPE.png")
+            ]
+        },
+        {
+            "lat": -20.4778, "lng": -49.7778,
+            "name": "Cosmorama - Brazil", "tag": "Imaflora",
+            "descricao": "Provided technical services in forest restoration monitoring for Imaflora (Institute of Forest and Agricultural Management and Certification), supporting field assessments and evaluation of ecological restoration progress.",
+            "fotos": [
+                carregar_imagem_fundo("Data/Images/cosmorama.jpg")
+            ]
+        },
+        {
+            "lat": -21.6758, "lng": -51.3842,
+            "name": "Flora Rica - Brazil", "tag": "Caminhos da Semente",
+            "descricao": "Provided technical services in monitoring forest restoration implemented through direct seeding (<i>muvuca de sementes</i>) for the Caminhos da Semente initiative.",
+            "fotos": [
+                carregar_imagem_fundo("Data/Images/flora_rica.jpg")
+            ]
+        },
+        {
+            "lat": -22.9292, "lng": -46.2753,
+            "name": "Joanópolis - Brazil", "tag": "Da Serra Ambiental",
+            "descricao": "Internship at the Da Serra Ambiental native tree nursery, working on seed collection, processing, and the delivery of native species for forest restoration projects.",
+            "fotos": [
+                carregar_imagem_fundo("Data/Images/joanopolis.jpg")
+            ]
+        },
+        {
+            "lat": -21.3056, "lng": -46.7128,
+            "name": "Guaxupé - Brazil", "tag": "Wingtra UAV",
+            "descricao": "Conducted UAV-LiDAR and RGB aerial surveys using a Wingtra fixed-wing VTOL drone on a coffee farm for topographic analysis for coffee plot delineation and mapping of protected areas.",
+            "fotos": [
+                carregar_imagem_fundo("Data/Images/guaxupe.gif"),
+                carregar_imagem_fundo("Data/Images/guaxupe2.jpg"),
+            ]
+        },
+        {
+            "lat": -20.2839, "lng": -50.2464,
+            "name": "Fernandópolis - Brazil", "tag": "Imaflora",
+            "descricao": "Provided technical services in forest restoration monitoring for Imaflora (Institute of Forest and Agricultural Management and Certification), supporting field assessments and evaluation of ecological restoration progress.",
+            "fotos": [
+                carregar_imagem_fundo("Data/Images/fernandopolis.jpg"),
+            ]
+        },
+        {
+            "lat": 53.2274, "lng": -4.1293,
+            "name": "Bangor - Wales, UK", "tag": "MLS Project",
+            "descricao": "Ongoing research project applying Mobile Laser Scanning (MLS) for forest structural metrics, such as Leaf Area Density (LAD).",
+            "fotos": [
+                carregar_imagem_fundo("Data/Images/bangor.png")
+            ]
         }
     ]
 
@@ -587,12 +683,12 @@ if aba_ativa == "📊 Overview":
                 top: 50%;
                 transform: translateY(-50%) translateX(20px);
                 width: 280px;
-                max-height: 420px;
+                max-height: 530px;
                 background: rgba(15, 23, 42, 0.92);
                 backdrop-filter: blur(10px);
                 border: 1px solid #38bdf8;
                 border-radius: 14px;
-                padding: 14px;
+                padding: 12px;
                 box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
                 opacity: 0;
                 pointer-events: none;
@@ -600,7 +696,7 @@ if aba_ativa == "📊 Overview":
                 z-index: 20;
                 display: flex;
                 flex-direction: column;
-                gap: 10px;
+                gap: 8px;
                 overflow: hidden;
             }
             #painel-fotos.visivel {
@@ -616,14 +712,20 @@ if aba_ativa == "📊 Overview":
             #painel-galeria {
                 display: flex;
                 flex-direction: column;
+                align-items: center;
                 gap: 8px;
             }
             #painel-galeria img {
-                width: 100%;
-                max-height: 180px;
-                object-fit: cover;
+                max-width: 100%;
+                max-height: 220px;
+                width: auto;
+                height: auto;
+                object-fit: contain;
                 border-radius: 8px;
                 border: 1px solid #334155;
+            }
+            #painel-galeria:has(img:nth-child(3)) img {
+                max-height: 150px;
             }
         @media (max-width: 768px) {
             #painel-fotos {
@@ -707,8 +809,8 @@ if aba_ativa == "📊 Overview":
 
     components.html(mapa_html, height=460)
 
-if aba_ativa == "🧊 3D Visualization (LiDAR / STL)":
-    st.markdown("### Visualização de Modelos 3D")
+if aba_ativa == "🧊 LiDAR Visualization":
+    st.markdown("### LiDAR Visualization")
     
     @st.cache_data
     def carregar_lidar_otimizado(caminho_arquivo=None, max_pontos=50000):
@@ -797,17 +899,17 @@ if aba_ativa == "🧊 3D Visualization (LiDAR / STL)":
         k_sim = np.array([2, 3, 4, 1, 3])
         return x_sim, y_sim, z_sim, i_sim, j_sim, k_sim, z_sim
 
-    tipo_dado = st.radio("Select the view type:", ["Point Clouds (.laz / .las)", "3D Models (.obj)"], horizontal=True)
+    tipo_dado = st.radio("Select the view type:", ["Point Cloud (.laz / .las)", "QSM Model (.obj)"], horizontal=True)
     
     col_3d, col_texto = st.columns([2.2, 1], gap="medium")
     
     with col_texto:
-        if tipo_dado == "Point Clouds (.laz / .las)":
+        if tipo_dado == "Point Cloud (.laz / .las)":
             estilo_caixa = "box-sizing: border-box; height: 510px; margin-top: 42px; overflow-y: auto; padding: 25px; border: 1px solid #334155; background-color: #1e293b; border-radius: 15px; color: #e2e8f0;"
         else:
             estilo_caixa = "box-sizing: border-box; height: 550px; margin-top: 0px; overflow-y: auto; padding: 25px; border: 1px solid #334155; background-color: #1e293b; border-radius: 15px; color: #e2e8f0;"
             
-        st.markdown(f'<div style="{estilo_caixa}"><p style="text-align: justify; font-size: 0.92em; line-height: 1.6; margin-top: 0;">High-resolution <b>Light Detection and Ranging (LiDAR)</b> via UAVs enables the precise capture of complex forest structures. Aerial and terrestrial laser scanning systems generate dense point clouds that represent the exact 3D geometry of individual trees.</p><p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">Processing these massive datasets requires specialized workflows in R and Python. Ground returns are filtered out, leaving a highly detailed architectural model of the canopy, branches, and trunk.</p><p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">By applying advanced algorithms like <b>Quantitative Structure Models (TreeQSM)</b> to point clouds—such as scans of monumental species like the Jequitibá-rosa—the raw data is mathematically reconstructed into a series of connected cylinders that match the tree\'s natural topology.</p><p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">This methodology allows for highly accurate, non-destructive evaluations of <b>aboveground biomass (AGB)</b> across different seasonal conditions, providing critical metrics for carbon stock assessments and structural analysis.</p></div>', unsafe_allow_html=True)
+        st.markdown(f'<div style="{estilo_caixa}"><p style="text-align: justify; font-size: 0.92em; line-height: 1.6; margin-top: 0;">High resolution <b>Light Detection and Ranging (LiDAR)</b> via Terrestrial Laser Scanning (TLS) enables the precise capture of complex forest structures. This system generate dense point clouds that represent the exact geometry of individual trees.</p><p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">Point cloud processing workflows in R and Python begin with ground filtering and semantic segmentation to separate woody components from foliage. Next, instance segmentation is applied to isolate individual trees from the surrounding stand.</p><p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">Using the isolated woody point clouds, Quantitative Structure Models (QSM) reconstruct each tree by fitting a series of connected cylinders that represent the geometry and branching topology of the trunk and limbs.</p><p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">From this cylindrical reconstruction, total woody volume is directly calculated. Combined with wood density, these volumetric measurements allow for non-destructive estimates of aboveground biomass (AGB) and carbon stocks.</p></div>', unsafe_allow_html=True)
 
     with col_3d:
         camara_fixa = dict(
@@ -815,8 +917,8 @@ if aba_ativa == "🧊 3D Visualization (LiDAR / STL)":
             center=dict(x=0, y=0, z=-0.1)
         )
 
-        if tipo_dado == "Point Clouds (.laz / .las)":
-            mostrar_folhas = st.toggle("🌿 Show Foliage", value=True)
+        if tipo_dado == "Point Cloud (.laz / .las)":
+            mostrar_folhas = st.toggle("Show Foliage", value=True)
             
             ARQUIVO_LAS = "Data/LiDAR/Tree_43.laz"
             x_vals, y_vals, z_vals, cores_vals, mask_f = carregar_lidar_otimizado(ARQUIVO_LAS)
@@ -883,95 +985,101 @@ if aba_ativa == "🗺️ WebGIS":
 
 if aba_ativa == "📁 Past Projects":
     st.markdown("### Past Projects")
-    
-    CAMINHO_PDF_TOPOGRAFIA = "Data/Projects summary/BANNER_BES.pdf"
-    CAMINHO_PDF_MDT = "Data/Projects summary/Apresentacao_Oral_SIICUSP.pdf"
-    CAMINHO_PDF_CADASTRO = "Data/Projects summary/Apresentação Summit MapBiomas.pdf"
-    CAMINHO_PDF_PROCESSAMENTO = "Data/Projects summary/Submissao_SBSR.pdf"
-    CAMINHO_PDF_GEOREFERENCIAMENTO = "Data/Projects summary/Apresentação LARM Eduardo Ingles.pdf"
+
+    CAMINHO_PDF_BES = "Data/Projects summary/BANNER_BES.pdf"
+    CAMINHO_PDF_SIICUSP = "Data/Projects summary/Apresentacao_Oral_SIICUSP.pdf"
+    CAMINHO_PDF_MAPBIOMAS = "Data/Projects summary/Apresentação Summit MapBiomas.pdf"
+    CAMINHO_PDF_SBSR = "Data/Projects summary/Submissao_SBSR.pdf"
+    CAMINHO_PDF_LARM = "Data/Projects summary/Apresentação LARM Eduardo Ingles.pdf"
     CAMINHO_PDF_ECOLOGIA = "Data/Projects summary/ecologia.pdf"
 
     p_col1, p_col2, p_col3 = st.columns(3)
-    
+
     with p_col1:
-        capa_topografia = gerar_preview_pdf(CAMINHO_PDF_TOPOGRAFIA)
+        capa_bes = gerar_preview_pdf(CAMINHO_PDF_BES)
         st.markdown(f"""
         <div class="custom-card-com-botao">
-            <img src="{capa_topografia}" style="width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 8px; margin-bottom: 10px;">
+            <img src="{capa_bes}" style="width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 8px; margin-bottom: 10px;">
             <h4 style="margin:0;">British Ecological Society (BES) Presentation</h4>
             <div style="height: 4px; width: 40px; background-color: #2563eb; margin: 10px 0;"></div>
-            <p style="color: #64748b; font-size: 0.9rem;">Execution of planimetric survey and aerophotogrammetry for contour generation.</p>
+            <p style="color: #94a3b8; font-size: 0.9rem;">Poster presented in Edinburgh on modeling functional ecological corridors and landscape connectivity across São Paulo State, integrating legal restoration deficits.</p>
         </div>
         """, unsafe_allow_html=True)
-        if st.button("Ver detalhes →", key="btn_pdf_topografia"): abrir_popup_pdf(CAMINHO_PDF_TOPOGRAFIA, "Topographic Survey")
+        if st.button("View details →", key="btn_pdf_topografia"):
+            abrir_popup_pdf(CAMINHO_PDF_BES, "BES Annual Meeting — Poster Presentation")
 
     with p_col2:
-        capa_mdt = gerar_preview_pdf(CAMINHO_PDF_MDT)
+        capa_siicusp = gerar_preview_pdf(CAMINHO_PDF_SIICUSP)
         st.markdown(f"""
         <div class="custom-card-com-botao">
-            <img src="{capa_mdt}" style="width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 8px; margin-bottom: 10px;">
-            <h4 style="margin:0;">USP International Symposium Presentation</h4>
+            <img src="{capa_siicusp}" style="width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 8px; margin-bottom: 10px;">
+            <h4 style="margin:0;">USP International Symposium (SIICUSP)</h4>
             <div style="height: 4px; width: 40px; background-color: #2563eb; margin: 10px 0;"></div>
-            <p style="color: #64748b; font-size: 0.9rem;">Technical summary of the project, technologies used, and results achieved with data processing.</p>
+            <p style="color: #94a3b8; font-size: 0.9rem;">Oral presentation on UAV-LiDAR and Quantitative Structure Modeling (TreeQSM) to estimate volume (255.18 m³), biomass, and carbon stock of a monumental tree.</p>
         </div>
         """, unsafe_allow_html=True)
-        if st.button("Ver detalhes →", key="btn_pdf_mdt"): abrir_popup_pdf(CAMINHO_PDF_MDT, "Digital Model (MDT)")
+        if st.button("View details →", key="btn_pdf_mdt"):
+            abrir_popup_pdf(CAMINHO_PDF_SIICUSP, "34th SIICUSP — Oral Presentation")
 
     with p_col3:
-        capa_cadastro = gerar_preview_pdf(CAMINHO_PDF_CADASTRO)
+        capa_mapbiomas = gerar_preview_pdf(CAMINHO_PDF_MAPBIOMAS)
         st.markdown(f"""
         <div class="custom-card-com-botao">
-            <img src="{capa_cadastro}" style="width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 8px; margin-bottom: 10px;">
-            <h4 style="margin:0;">MapBiomas Summit Presentation</h4>
+            <img src="{capa_mapbiomas}" style="width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 8px; margin-bottom: 10px;">
+            <h4 style="margin:0;">MapBiomas User Summit Presentation</h4>
             <div style="height: 4px; width: 40px; background-color: #2563eb; margin: 10px 0;"></div>
-            <p style="color: #64748b; font-size: 0.9rem;">Technical summary of the project, technologies used, and results achieved with data processing.</p>
+            <p style="color: #94a3b8; font-size: 0.9rem;">Presentation on integrating native vegetation deficits into ecological corridor modeling between Protected Areas for regional-scale conservation in Brazil.</p>
         </div>
         """, unsafe_allow_html=True)
-        if st.button("Ver detalhes →", key="btn_pdf_cadastro"): abrir_popup_pdf(CAMINHO_PDF_CADASTRO, "Urban Registration")
-            
+        if st.button("View details →", key="btn_pdf_cadastro"):
+            abrir_popup_pdf(CAMINHO_PDF_MAPBIOMAS, "MapBiomas User Summit 2026")
+
     st.markdown("<br>", unsafe_allow_html=True)
     p_col4, p_col5, p_col6 = st.columns(3)
-    
+
     with p_col4:
-        capa_processamento = gerar_preview_pdf(CAMINHO_PDF_PROCESSAMENTO)
+        capa_sbsr = gerar_preview_pdf(CAMINHO_PDF_SBSR)
         st.markdown(f"""
         <div class="custom-card-com-botao">
-            <img src="{capa_processamento}" style="width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 8px; margin-bottom: 10px;">
-            <h4 style="margin:0;">Brazilian Symposium on Remote Sensing Presentation</h4>
+            <img src="{capa_sbsr}" style="width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 8px; margin-bottom: 10px;">
+            <h4 style="margin:0;">Brazilian Symposium on Remote Sensing (SBSR)</h4>
             <div style="height: 4px; width: 40px; background-color: #2563eb; margin: 10px 0;"></div>
-            <p style="color: #64748b; font-size: 0.9rem;">Technical summary focused on the geospatial methodologies applied.</p>
+            <p style="color: #94a3b8; font-size: 0.9rem;">Study comparing traditional allometric equations with 3D LiDAR-based Quantitative Structure Models (QSM) for biomass estimation in restored forests.</p>
         </div>
         """, unsafe_allow_html=True)
-        if st.button("Ver detalhes →", key="btn_pdf_processamento"): abrir_popup_pdf(CAMINHO_PDF_PROCESSAMENTO, "Image Processing")
+        if st.button("View details →", key="btn_pdf_processamento"):
+            abrir_popup_pdf(CAMINHO_PDF_SBSR, "SBSR — Allometry vs. QSM Biomass Study")
 
     with p_col5:
-        capa_geo = gerar_preview_pdf(CAMINHO_PDF_GEOREFERENCIAMENTO)
+        capa_larm = gerar_preview_pdf(CAMINHO_PDF_LARM)
         st.markdown(f"""
         <div class="custom-card-com-botao">
-            <img src="{capa_geo}" style="width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 8px; margin-bottom: 10px;">
-            <h4 style="margin:0;">Latin American Regional Meeting Presentation</h4>
+            <img src="{capa_larm}" style="width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 8px; margin-bottom: 10px;">
+            <h4 style="margin:0;">Latin American Regional Meeting (LARM / IFSA)</h4>
             <div style="height: 4px; width: 40px; background-color: #2563eb; margin: 10px 0;"></div>
-            <p style="color: #64748b; font-size: 0.9rem;">Technical summary focused on the geospatial methodologies applied.</p>
+            <p style="color: #94a3b8; font-size: 0.9rem;">Workshop covering Brazil's biomes, remote sensing fundamentals, MapBiomas Network platforms, and a case study on Atlantic Forest connectivity.</p>
         </div>
         """, unsafe_allow_html=True)
-        if st.button("Ver detalhes →", key="btn_pdf_geo"): abrir_popup_pdf(CAMINHO_PDF_GEOREFERENCIAMENTO, "Georeferencing")
+        if st.button("View details →", key="btn_pdf_geo"):
+            abrir_popup_pdf(CAMINHO_PDF_LARM, "LARM / IFSA — Remote Sensing & MapBiomas Workshop")
 
     with p_col6:
         capa_ecologia = gerar_preview_pdf(CAMINHO_PDF_ECOLOGIA)
         st.markdown(f"""
         <div class="custom-card-com-botao">
             <img src="{capa_ecologia}" style="width: 100%; height: 200px; object-fit: cover; object-position: top; border-radius: 8px; margin-bottom: 10px;">
-            <h4 style="margin:0;">Landscape Ecology Workshop Presentation</h4>
+            <h4 style="margin:0;">Landscape Ecology Workshop at University of São Paulo</h4>
             <div style="height: 4px; width: 40px; background-color: #2563eb; margin: 10px 0;"></div>
-            <p style="color: #64748b; font-size: 0.9rem;">Intensive practical class on landscape ecology modeling, ecological corridors, and spatial connectivity.</p>
+            <p style="color: #94a3b8; font-size: 0.9rem;">Practical workshop at ESALQ/USP for Forest Engineering students on ecological corridor simulation and landscape connectivity using LSCorridors and Conefor.</p>
         </div>
         """, unsafe_allow_html=True)
-        if st.button("Ver detalhes →", key="btn_pdf_ecologia"): abrir_popup_pdf(CAMINHO_PDF_ECOLOGIA, "Landscape Ecology Workshop")
+        if st.button("View details →", key="btn_pdf_ecologia"):
+            abrir_popup_pdf(CAMINHO_PDF_ECOLOGIA, "Landscape Ecology Workshop — ESALQ/USP")
 
 if aba_ativa == "⛰️ Watershed":
     col_titulo, col_info = st.columns([2, 1])
     with col_titulo:
-        st.markdown("### ⛰️ Modelo Digital de Terreno (MDT) em 3D")
+        st.markdown("### ⛰️ Digital Terrain Model (DTM) Visualization")
         st.write("Detailed topographic visualization with hydrography aligned to the terrain.")
     
     CAMINHO_MDT = "Data/Watershed/MDT_Bacia.tif"
@@ -1124,11 +1232,11 @@ if aba_ativa == "⛰️ Watershed":
             with col_texto:
                 st.markdown('''
                 <div style="height: 550px; overflow-y: auto; padding: 25px; border: 1px solid #334155; background-color: rgba(30, 41, 59, 0.5); border-radius: 8px; color: #e2e8f0; margin-top: 0px;">
-                    <p style="text-align: justify; font-size: 0.92em; line-height: 1.6; margin-top: 0;">The extraction of hydrological features, such as drainage networks, basin boundaries, and springs, relies heavily on <b>Digital Elevation Models (DEMs)</b>.</p>
-                    <p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">Datasets obtained from spaceborne missions, like the <b>Shuttle Radar Topography Mission (SRTM)</b>, provide the essential topographic framework. These active sensors emit microwave pulses to Earth and measure the backscattered signal's time-of-flight, generating highly accurate global elevation grids.</p>
+                    <p style="text-align: justify; font-size: 0.92em; line-height: 1.6; margin-top: 0;">The extraction of hydrological features, such as drainage networks, basin boundaries, and springs, relies heavily on <b>Digital Terrain Models (DTMs)</b>.</p>
+                    <p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">Datasets obtained from spaceborne missions, like the <b>Shuttle Radar Topography Mission (SRTM)</b>, provide the essential topographic framework. These active sensors emit microwave pulses to Earth and measure the backscattered signal's time-of-flight, generating global elevation grids.</p>
                     <p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">Using geoprocessing algorithms (such as the D8 flow direction method), we simulate how gravity dictates water movement across this digital landscape. The software calculates <b>flow accumulation</b> to identify pixels where runoff naturally concentrates, effectively carving out virtual streams and river networks.</p>
                     <p style="text-align: justify; font-size: 0.92em; line-height: 1.6;"><b>Springs</b> are modeled at the origin nodes of these high-accumulation pathways.</p>
-                    <p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">By overlaying these vector geometries onto a 3D topographic surface, we achieve a comprehensive spatial understanding critical for water resource management and ecological restoration.</p>
+                    <p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">By overlaying these vector geometries onto a 3D topographic surface, we achieve a comprehensive spatial understanding critical for water resource management.</p>
                 </div>
                 ''', unsafe_allow_html=True)
         else:
@@ -1189,7 +1297,7 @@ def renderizar_pdf_certificado_html(caminho_pdf):
 
 
 if aba_ativa == "🏆 Certificates":
-    st.markdown("### 🏆 Certificates & Credentials")
+    st.markdown("### 🏆 Certificates")
 
     PASTA_CERTIFICADOS = "Data/Certificates"
 
@@ -1296,6 +1404,125 @@ if aba_ativa == "🏆 Certificates":
         else:
             st.warning(f"File not found at:\n`{caminho}`")
             st.image("https://placehold.co/900x600/1e293b/38bdf8?text=Certificate+Preview", use_container_width=True)
+
+if aba_ativa == "🎬 Videos":
+    st.markdown("### 🎬 Videos")
+
+    VIDEOS = [
+        {
+            "aba": "The Patriarch (LiDAR and QSM)",
+            "titulo": "Quantitative Structure Modeling (QSM) of the Patriarch",
+            "local": "Vassununga State Park, São Paulo, Brazil",
+            "equipamento": "DJI Matrice 350 + Zenmuse L2 (LiDAR)",
+            "categoria": "LiDAR and 3D Modeling",
+            "url": "https://www.youtube.com/watch?v=fUzVkJvRZ_E",
+            "descricao": (
+                "A 360° look at the UAV-LiDAR point cloud of \"The Patriarch\" (O Patriarca), "
+                "an ancient Pink Jequitibá (Cariniana legalis) standing 43.44 m tall with a DBH of 3.33 m. "
+                "The video walks through the complete processing workflow: leaf-wood separation, "
+                "Quantitative Structure Modeling (TreeQSM) estimating a total volume of 255.18 m³, "
+                "and 3D mesh generation for 3D printing."
+            )
+        },
+        {
+            "aba": "Da Serra Ambiental Nursery",
+            "titulo": "Daily Operations at Da Serra Ambiental Nursery",
+            "local": "Joanópolis, São Paulo State, Brazil",
+            "equipamento": "DJI Mini 2",
+            "categoria": "Drone and Restoration",
+            "url": "https://www.youtube.com/watch?v=_dn9rUzJy6s",
+            "descricao": (
+                "Behind the scenes of the daily operations at Da Serra Ambiental, a native tree nursery "
+                "dedicated to ecological restoration and forest conservation. Combines ground shots and "
+                "aerial drone footage capturing the workflow and scale of native seedling production."
+            )
+        },
+        # Para adicionar mais sub-abas de vídeo no futuro, basta copiar um bloco acima e colar aqui
+    ]
+
+    sub_abas = st.tabs([v["aba"] for v in VIDEOS])
+
+    for sub_aba, video in zip(sub_abas, VIDEOS):
+        with sub_aba:
+            st.markdown("<br>", unsafe_allow_html=True)
+            col_video, col_info = st.columns([2, 1.1], gap="large")
+
+            with col_video:
+                st.video(video["url"])
+
+            with col_info:
+                st.markdown(f"""
+                <div style="background-color: #1e293b; border: 1px solid #334155; border-left: 4px solid #38bdf8; border-radius: 12px; padding: 20px;">
+                    <span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; font-size: 0.72rem; font-weight: 600; padding: 3px 10px; border-radius: 12px; text-transform: uppercase;">
+                        {video['categoria']}
+                    </span>
+                    <h4 style="margin: 12px 0 6px 0; color: #f8fafc;">{video['titulo']}</h4>
+                    <p style="margin: 0 0 12px 0; color: #94a3b8; font-size: 0.82rem;">
+                        📍 {video['local']} &nbsp;|&nbsp; 🚁 {video['equipamento']}
+                    </p>
+                    <p style="margin: 0; color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; text-align: justify;">
+                        {video['descricao']}
+                    </p>
+                </div>
+                """, unsafe_allow_html=True)
+
+if aba_ativa == "📸 Photos":
+    st.markdown("### 📸 Fieldwork & Photo Gallery")
+
+    PASTA_PHOTOS = "Data/Photos"
+    EXTENSOES_VALIDAS = (".jpg", ".jpeg", ".png", ".webp")
+    NUM_COLUNAS = 4
+
+    if not os.path.exists(PASTA_PHOTOS):
+        st.warning(f"Folder not found: `{PASTA_PHOTOS}`")
+    else:
+        diretorios = sorted([
+            d for d in os.listdir(PASTA_PHOTOS)
+            if os.path.isdir(os.path.join(PASTA_PHOTOS, d))
+        ])
+
+        fotos_raiz = sorted([
+            os.path.join(PASTA_PHOTOS, f)
+            for f in os.listdir(PASTA_PHOTOS)
+            if os.path.isfile(os.path.join(PASTA_PHOTOS, f)) and f.lower().endswith(EXTENSOES_VALIDAS)
+        ])
+
+        mapa_albuns = {}
+
+        if fotos_raiz:
+            mapa_albuns[f"📷 General Gallery ({len(fotos_raiz)} photos)"] = fotos_raiz
+
+        for d in diretorios:
+            caminho_dir = os.path.join(PASTA_PHOTOS, d)
+            fotos_dir = sorted([
+                os.path.join(caminho_dir, f)
+                for f in os.listdir(caminho_dir)
+                if f.lower().endswith(EXTENSOES_VALIDAS)
+            ])
+            nome_exibicao = f"📁 {d.replace('_', ' ')} ({len(fotos_dir)} photos)"
+            mapa_albuns[nome_exibicao] = fotos_dir
+
+        if not mapa_albuns:
+            st.info("No photos or albums found inside `Data/Photos`.")
+        else:
+            if len(mapa_albuns) > 1:
+                album_escolhido = st.selectbox(
+                    "Select an album:",
+                    list(mapa_albuns.keys()),
+                    key="select_album_photos"
+                )
+            else:
+                album_escolhido = list(mapa_albuns.keys())[0]
+
+            fotos = mapa_albuns[album_escolhido]
+
+            if not fotos:
+                st.info("This album has no images yet.")
+            else:
+                cols = st.columns(NUM_COLUNAS, gap="medium")
+                for idx, caminho_foto in enumerate(fotos):
+                    with cols[idx % NUM_COLUNAS]:
+                        st.image(caminho_foto, use_container_width=True)
 
 st.markdown("---")
 st.markdown("<div style='text-align: center; color: #94a3b8;'>© 2026 Eduardo - Desenvolvido com Streamlit</div>", unsafe_allow_html=True)
