@@ -279,7 +279,7 @@ def gerar_preview_pdf(caminho_pdf):
             return f"data:image/jpeg;base64,{img_b64}"
         except Exception:
             pass
-    return "https://placehold.co/400x250/1e3a8a/ffffff?text=Projeto"
+    return "https://placehold.co/400x250/1e3a8a/ffffff?text=Project"
 
 @st.cache_data
 def carregar_imagem_fundo(caminho_imagem):
@@ -323,12 +323,12 @@ def renderizar_paginas_pdf_popup(caminho_pdf):
     doc.close()
     return imagens_html
 
-@st.dialog("📄 Detalhes do Projeto - Resumo Completo", width="large")
+@st.dialog("📄 Project Details - Full Summary", width="large")
 def abrir_popup_pdf(caminho_pdf, titulo=""):
     if titulo:
         st.markdown(f"<h4 style='margin-top: -10px; color: #38bdf8;'>{titulo}</h4>", unsafe_allow_html=True)
     if not os.path.exists(caminho_pdf):
-        st.error(f"Arquivo PDF não encontrado no caminho:\n`{caminho_pdf}`")
+        st.error(f"PDF file not found at:\n`{caminho_pdf}`")
         return
     try:
         imagens_html = renderizar_paginas_pdf_popup(caminho_pdf)
@@ -352,8 +352,8 @@ def abrir_popup_pdf(caminho_pdf, titulo=""):
             </style>
         </head>
         <body>
-            <div class="dica-zoom">💡 Role para descer as páginas | Ctrl + Scroll (ou pinça) para Zoom | Arraste para mover</div>
-            <button class="btn-reset" id="reset-btn">Resetar Visão</button>
+            <div class="dica-zoom">💡 Scroll to browse pages | Ctrl + Scroll (or pinch) to Zoom | Drag to pan</div>
+            <button class="btn-reset" id="reset-btn">Reset View</button>
             <div id="viewport">
                 <div id="zoom-container">__IMAGENS_PDF__</div>
             </div>
@@ -378,7 +378,7 @@ def abrir_popup_pdf(caminho_pdf, titulo=""):
         """.replace("__IMAGENS_PDF__", imagens_html)
         components.html(html_viewer, height=555, scrolling=False)
     except Exception as e:
-        st.error(f"Erro ao carregar o PDF: {e}")
+        st.error(f"Error loading PDF: {e}")
 
 
 CAMINHO_BANNER_FUNDO = "Data/Images/background.jpg"
@@ -397,22 +397,77 @@ if img_fundo_b64:
 else:
     estilo_fundo_hero = "background-color: #1e3a8a;"
 
+def extrair_paginas_com_links(caminho_pdf, escala=1.8, qualidade=85, largura="100%", margem_baixo="16px"):
+    import html
+    doc = fitz.open(caminho_pdf)
+    blocos_html = ""
+    for num_pagina in range(len(doc)):
+        pagina = doc.load_page(num_pagina)
+        rect_pagina = pagina.rect
+        pix = pagina.get_pixmap(matrix=fitz.Matrix(escala, escala), alpha=False)
+        img_b64 = base64.b64encode(pix.tobytes("jpeg", jpg_quality=qualidade)).decode("utf-8")
+
+        links_html = ""
+        for link in pagina.get_links():
+            uri = link.get("uri")
+            if uri and rect_pagina.width > 0 and rect_pagina.height > 0:
+                r = link["from"]
+                left = (r.x0 / rect_pagina.width) * 100
+                top = (r.y0 / rect_pagina.height) * 100
+                width = ((r.x1 - r.x0) / rect_pagina.width) * 100
+                height = ((r.y1 - r.y0) / rect_pagina.height) * 100
+                uri_segura = html.escape(uri, quote=True)
+                links_html += (
+                    f'<a href="{uri_segura}" target="_blank" rel="noopener noreferrer" '
+                    f'class="panzoom-exclude pdf-link" title="{uri_segura}" '
+                    f'style="position: absolute; left: {left:.3f}%; top: {top:.3f}%; '
+                    f'width: {width:.3f}%; height: {height:.3f}%; z-index: 15; display: block;"></a>'
+                )
+
+        blocos_html += (
+            f'<div style="position: relative; width: {largura}; margin-bottom: {margem_baixo};">'
+            f'<img src="data:image/jpeg;base64,{img_b64}" loading="lazy" '
+            f'style="width: 100%; height: auto; border-radius: 6px; '
+            f'box-shadow: 0 8px 25px rgba(0,0,0,0.6); display: block;" />'
+            f'{links_html}'
+            f'</div>'
+        )
+    doc.close()
+    return blocos_html
+
+@st.cache_data
+def carregar_cv_html(pasta_cv="Data/CV"):
+    if not os.path.exists(pasta_cv):
+        return "<p style='color: #f87171;'>Folder not found: Data/CV</p>"
+    
+    pdfs = sorted([f for f in os.listdir(pasta_cv) if f.lower().endswith(".pdf")])
+    if not pdfs:
+        return "<p style='color: #f87171;'>No PDF file found inside Data/CV.</p>"
+    
+    caminho_cv = os.path.join(pasta_cv, pdfs[0])
+    try:
+        return extrair_paginas_com_links(caminho_cv, escala=1.8, qualidade=85, largura="100%", margem_baixo="16px")
+    except Exception as e:
+        return f"<p style='color: #f87171;'>Error loading CV: {e}</p>"
+
+cv_imagens_html = carregar_cv_html("Data/CV")
+
 st.markdown(f"""
 <style>
-    #toggle-contact {{ display: none; }}
-    .contact-modal-overlay {{
+    #toggle-contact, #toggle-cv {{ display: none; }}
+    .contact-modal-overlay, .cv-modal-overlay {{
         display: none;
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.65);
+        background: rgba(0, 0, 0, 0.72);
         backdrop-filter: blur(4px);
         z-index: 999999;
         align-items: center;
         justify-content: center;
     }}
-    #toggle-contact:checked ~ .contact-modal-overlay {{
-        display: flex;
-    }}
+    #toggle-contact:checked ~ .contact-modal-overlay {{ display: flex; }}
+    #toggle-cv:checked ~ .cv-modal-overlay {{ display: flex; }}
+
     .contact-modal-box {{
         background-color: #1e293b;
         border: 1px solid #334155;
@@ -424,6 +479,40 @@ st.markdown(f"""
         box-shadow: 0 20px 50px rgba(0,0,0,0.6);
         position: relative;
     }}
+    .cv-modal-box {{
+        background-color: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 15px;
+        padding: 20px;
+        width: 92vw;
+        max-width: 850px;
+        max-height: 88vh;
+        color: #f8fafc;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }}
+    .cv-modal-header {{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-right: 36px;
+        margin-bottom: 12px;
+    }}
+    .cv-scroll-area {{
+        overflow-y: auto;
+        max-height: 74vh;
+        background-color: #0f172a;
+        border-radius: 10px;
+        padding: 16px;
+        border: 1px solid #334155;
+    }}
+    .cv-scroll-area::-webkit-scrollbar {{ width: 10px; }}
+    .cv-scroll-area::-webkit-scrollbar-track {{ background: #0f172a; border-radius: 8px; }}
+    .cv-scroll-area::-webkit-scrollbar-thumb {{ background: #475569; border-radius: 6px; }}
+    .cv-scroll-area::-webkit-scrollbar-thumb:hover {{ background: #38bdf8; }}
+
     .contact-close-btn {{
         position: absolute;
         top: 14px;
@@ -437,6 +526,7 @@ st.markdown(f"""
 </style>
 
 <input type="checkbox" id="toggle-contact">
+<input type="checkbox" id="toggle-cv">
 
 <div class="hero-section" style="{estilo_fundo_hero}">
     <div style="display: flex; flex-direction: row; align-items: center; gap: 2rem; max-width: 1200px; margin: 0 auto;">
@@ -447,7 +537,7 @@ st.markdown(f"""
             <p style="margin-top: 1rem; max-width: 600px; opacity: 0.9;">Transforming spatial data into clear visualizations.</p>
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; align-items: center;">
                 <label for="toggle-contact" style="background-color: #60a5fa; padding: 0.5rem 1.5rem; border-radius: 20px; font-weight: bold; cursor: pointer; color: #f8fafc; margin: 0;">Contact</label>
-                <span style="background-color: #60a5fa; padding: 0.5rem 1.5rem; border-radius: 20px; font-weight: bold; cursor: pointer;">Curriculum</span>
+                <label for="toggle-cv" style="background-color: #60a5fa; padding: 0.5rem 1.5rem; border-radius: 20px; font-weight: bold; cursor: pointer; color: #f8fafc; margin: 0;">Resume (CV)</label>
                 <a href="https://www.linkedin.com/in/eduardo-oliveira-toledo-790a4a276" target="_blank" style="background-color: #60a5fa; padding: 0.5rem 1.5rem; border-radius: 20px; font-weight: bold; cursor: pointer; text-decoration: none; color: #f8fafc;">LinkedIn</a>
             </div>
         </div>
@@ -472,6 +562,18 @@ st.markdown(f"""
             <a href="https://wa.me/5519989705330" target="_blank" style="font-size: 1rem; color: #38bdf8; text-decoration: none; font-weight: 600;">
                 +55 19 98970-5330
             </a>
+        </div>
+    </div>
+</div>
+
+<div class="cv-modal-overlay">
+    <div class="cv-modal-box">
+        <label for="toggle-cv" class="contact-close-btn">✕</label>
+        <div class="cv-modal-header">
+            <h3 style="margin: 0; color: #f8fafc;">📄 Resume (CV)</h3>
+        </div>
+        <div class="cv-scroll-area">
+            {cv_imagens_html}
         </div>
     </div>
 </div>
@@ -504,7 +606,7 @@ if aba_ativa == "📊 Overview":
         if os.path.exists(caminho):
             st.image(caminho, use_container_width=True)
         else:
-            st.error(f"Arquivo não encontrado: {caminho}")
+            st.error(f"File not found: {caminho}")
 
     with col1:
         mostrar_destaque("Data/Images/summit.gif")
@@ -564,19 +666,19 @@ if aba_ativa == "📊 Overview":
         },
         {
             "lat": -24.5725, "lng": -49.9281,
-            "name": "FLONA de Piraí do Sul - Brazil", "tag": "ICMBio Volunteer",
+            "name": "Piraí do Sul National Forest - Brazil", "tag": "ICMBio Volunteer",
             "descricao": "Volunteered at Piraí do Sul National Forest (Paraná), supporting conservation management, field activities, and environmental monitoring in the Atlantic Forest biome.",
             "fotos": [carregar_imagem_fundo("Data/Images/piraidosul.jpg")]
         },
         {
             "lat": -20.3494, "lng": -46.6383,
-            "name": "PARNA da Serra da Canastra - Brazil", "tag": "ICMBio Volunteer",
+            "name": "Serra da Canastra National Park - Brazil", "tag": "ICMBio Volunteer",
             "descricao": "Volunteered at Serra da Canastra National Park (Minas Gerais), contributing to conservation initiatives, fieldwork, and biodiversity protection in the Cerrado biome.",
             "fotos": [carregar_imagem_fundo("Data/Images/canastra.jpg")]
         },
         {
             "lat": -21.7115, "lng": -47.5855,
-            "name": "Vassununga State Park - Brazil", "tag": "LiDAR & 3D Print",
+            "name": "Vassununga State Park - Brazil", "tag": "LiDAR and 3D Print",
             "descricao": "Conducted a UAV-LiDAR and TreeQSM study of 'The Patriarch' (<i>Cariniana legalis</i>) to estimate its total volume and aboveground biomass, producing a 3D-printed model presented and delivered to the park management.",
             "fotos": [
                 carregar_imagem_fundo("Data/Images/entregapatriarca.jpeg"),
@@ -864,7 +966,7 @@ if aba_ativa == "🧊 LiDAR Visualization":
                 
                 return x, y, z, cor, mask_folhas
             except Exception as e:
-                st.error(f"Erro ao ler LiDAR: {e}")
+                st.error(f"Error reading LiDAR file: {e}")
                 
         x = np.random.uniform(-50, 50, max_pontos)
         y = np.random.uniform(-50, 50, max_pontos)
@@ -887,10 +989,10 @@ if aba_ativa == "🧊 LiDAR Visualization":
                 k = malha.faces[:, 2]
                 return x, y, z, i, j, k, z
             except Exception as e:
-                st.error(f"Erro ao processar malha OBJ: {e}")
+                st.error(f"Error processing OBJ mesh: {e}")
         else:
             if caminho_arquivo:
-                st.warning(f"⚠️ Ficheiro não encontrado: {caminho_arquivo}")
+                st.warning(f"⚠️ File not found: {caminho_arquivo}")
         x_sim = np.array([0, -10, 10, 10, -10, 0, 0, 0])
         y_sim = np.array([0, -10, -10, 10, 10, -10, 10, 0])
         z_sim = np.array([15, 0, 0, 0, 0, 0, 0, 0])
@@ -909,7 +1011,7 @@ if aba_ativa == "🧊 LiDAR Visualization":
         else:
             estilo_caixa = "box-sizing: border-box; height: 550px; margin-top: 0px; overflow-y: auto; padding: 25px; border: 1px solid #334155; background-color: #1e293b; border-radius: 15px; color: #e2e8f0;"
             
-        st.markdown(f'<div style="{estilo_caixa}"><p style="text-align: justify; font-size: 0.92em; line-height: 1.6; margin-top: 0;">High resolution <b>Light Detection and Ranging (LiDAR)</b> via Terrestrial Laser Scanning (TLS) enables the precise capture of complex forest structures. This system generate dense point clouds that represent the exact geometry of individual trees.</p><p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">Point cloud processing workflows in R and Python begin with ground filtering and semantic segmentation to separate woody components from foliage. Next, instance segmentation is applied to isolate individual trees from the surrounding stand.</p><p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">Using the isolated woody point clouds, Quantitative Structure Models (QSM) reconstruct each tree by fitting a series of connected cylinders that represent the geometry and branching topology of the trunk and limbs.</p><p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">From this cylindrical reconstruction, total woody volume is directly calculated. Combined with wood density, these volumetric measurements allow for non-destructive estimates of aboveground biomass (AGB) and carbon stocks.</p></div>', unsafe_allow_html=True)
+        st.markdown(f'<div style="{estilo_caixa}"><p style="text-align: justify; font-size: 0.92em; line-height: 1.6; margin-top: 0;">High resolution <b>Light Detection and Ranging (LiDAR)</b> via Terrestrial Laser Scanning (TLS) enables the precise capture of complex forest structures. This system generates dense point clouds that represent the exact geometry of individual trees.</p><p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">Point cloud processing workflows in R and Python begin with ground filtering and semantic segmentation to separate woody components from foliage. Next, instance segmentation is applied to isolate individual trees from the surrounding stand.</p><p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">Using the isolated woody point clouds, Quantitative Structure Models (QSM) reconstruct each tree by fitting a series of connected cylinders that represent the geometry and branching topology of the trunk and limbs.</p><p style="text-align: justify; font-size: 0.92em; line-height: 1.6;">From this cylindrical reconstruction, total woody volume is directly calculated. Combined with wood density, these volumetric measurements allow for non-destructive estimates of aboveground biomass (AGB) and carbon stocks.</p></div>', unsafe_allow_html=True)
 
     with col_3d:
         camara_fixa = dict(
@@ -1061,7 +1163,7 @@ if aba_ativa == "📁 Past Projects":
         </div>
         """, unsafe_allow_html=True)
         if st.button("View details →", key="btn_pdf_geo"):
-            abrir_popup_pdf(CAMINHO_PDF_LARM, "LARM / IFSA — Remote Sensing & MapBiomas Workshop")
+            abrir_popup_pdf(CAMINHO_PDF_LARM, "LARM / IFSA — Remote Sensing and MapBiomas Workshop")
 
     with p_col6:
         capa_ecologia = gerar_preview_pdf(CAMINHO_PDF_ECOLOGIA)
@@ -1200,20 +1302,20 @@ if aba_ativa == "⛰️ Watershed":
             return None, None, None, None, None, None, None, None, None, str(e)
 
     if not os.path.exists(CAMINHO_MDT):
-        st.error(f"Arquivo MDT não encontrado em: `{CAMINHO_MDT}`")
+        st.error(f"DTM file not found at: `{CAMINHO_MDT}`")
     else:
         X, Y, Z, rx, ry, rz, nx, ny, nz, erro_bacia = processar_modelo_e_vetores(CAMINHO_MDT, CAMINHO_RIOS, CAMINHO_NASCENTES)
         if erro_bacia:
-            st.error(f"Erro ao processar a bacia 3D: `{erro_bacia}`")
+            st.error(f"Error processing 3D watershed: `{erro_bacia}`")
         elif X is not None:
             fig_bacia = go.Figure()
             fig_bacia.add_trace(go.Surface(
                 x=X, y=Y, z=Z, colorscale='Viridis', showscale=True,
                 colorbar=dict(title=dict(text="Elevation (m)", font=dict(color="#38bdf8")), len=0.7, thickness=15, tickfont=dict(color="#f8fafc")),
-                name="Terreno"
+                name="Terrain"
             ))
             if rx and len(rx) > 0:
-                fig_bacia.add_trace(go.Scatter3d(x=rx, y=ry, z=rz, mode='lines', line=dict(color='#0ea5e9', width=4), name='Hidrography'))
+                fig_bacia.add_trace(go.Scatter3d(x=rx, y=ry, z=rz, mode='lines', line=dict(color='#0ea5e9', width=4), name='Hydrography'))
             if nx and len(nx) > 0:
                 fig_bacia.add_trace(go.Scatter3d(x=nx, y=ny, z=nz, mode='markers', marker=dict(size=4, color='#22d3ee', symbol='circle', line=dict(color='#ffffff', width=1)), name='Water Spring'))
             
@@ -1240,7 +1342,7 @@ if aba_ativa == "⛰️ Watershed":
                 </div>
                 ''', unsafe_allow_html=True)
         else:
-            st.info("Não foi possível carregar os dados. Verifique se os caminhos dos ficheiros estão corretos.")
+            st.info("Unable to load data. Please check if the file paths are correct.")
 
 @st.cache_data
 def renderizar_pdf_certificado_html(caminho_pdf):
@@ -1346,6 +1448,15 @@ if aba_ativa == "🏆 Certificates":
             "categoria": "International Conference",
             "descricao": "Presented the research poster titled \"From Legal Restoration to Functional Corridors: Modeling Landscape Connectivity in São Paulo State, Brazil\" at the British Ecological Society Annual Meeting in Edinburgh, Scotland.",
             "arquivo": f"{PASTA_CERTIFICADOS}/bes.png"
+        },
+        {
+            "titulo": "Environmental Compliance Group Coordinator (GADE)",
+            "instituicao": "Luiz de Queiroz College of Agriculture (ESALQ/USP)",
+            "data": "01/07/2021 - 31/10/2023",
+            "local": "Piracicaba, São Paulo, Brazil",
+            "categoria": "Group Coordination",
+            "descricao": "Acted as coordinator of the Environmental Compliance Group (GADE) at ESALQ/USP, leading team management, people development, and strategic decision-making. Conducted forest monitoring, management, and ecological restoration of protected areas across the campus, and enhanced practical skills through rural extension projects by successfully executing the ecological restoration of a protected area on a smallholder rural property.",
+            "arquivo": f"{PASTA_CERTIFICADOS}/gade.pdf"
         },
         {
             "titulo": "Organizing Coordinator — 10th Workshop on Forest Restoration",
@@ -1467,7 +1578,7 @@ if aba_ativa == "🎬 Videos":
                 """, unsafe_allow_html=True)
 
 if aba_ativa == "📸 Photos":
-    st.markdown("### 📸 Fieldwork & Photo Gallery")
+    st.markdown("### 📸 Fieldwork and Photo Gallery")
 
     PASTA_PHOTOS = "Data/Photos"
     EXTENSOES_VALIDAS = (".jpg", ".jpeg", ".png", ".webp")
@@ -1525,4 +1636,4 @@ if aba_ativa == "📸 Photos":
                         st.image(caminho_foto, use_container_width=True)
 
 st.markdown("---")
-st.markdown("<div style='text-align: center; color: #94a3b8;'>© 2026 Eduardo - Desenvolvido com Streamlit</div>", unsafe_allow_html=True)
+st.markdown("<div style='text-align: center; color: #94a3b8;'>© 2026 Eduardo - Built with Streamlit</div>", unsafe_allow_html=True)
