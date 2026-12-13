@@ -972,7 +972,7 @@ if aba_ativa == "🗺️ WebGIS":
             const observer = new ResizeObserver(entries => {
                 for (let entry of entries) {
                     if (entry.contentRect.width > 0 && !iframe.src) {
-                        iframe.src = "https://deluxe-capybara-bce9ef.netlify.app/";
+                        iframe.src = "https://sitio-angatu.netlify.app/";
                     }
                 }
             });
