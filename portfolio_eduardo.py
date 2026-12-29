@@ -1092,7 +1092,7 @@ if aba_ativa == "📁 Past Projects":
     CAMINHO_PDF_SIICUSP = "Data/Projects summary/Apresentacao_Oral_SIICUSP.pdf"
     CAMINHO_PDF_MAPBIOMAS = "Data/Projects summary/Apresentação Summit MapBiomas.pdf"
     CAMINHO_PDF_SBSR = "Data/Projects summary/Submissao_SBSR.pdf"
-    CAMINHO_PDF_LARM = "Data/Projects summary/Apresentação LARM Eduardo Ingles.pdf"
+    CAMINHO_PDF_LARM = "Data/Projects summary/Apresentação LARM Eduardo.pdf"
     CAMINHO_PDF_ECOLOGIA = "Data/Projects summary/ecologia.pdf"
 
     p_col1, p_col2, p_col3 = st.columns(3)
@@ -1108,7 +1108,7 @@ if aba_ativa == "📁 Past Projects":
         </div>
         """, unsafe_allow_html=True)
         if st.button("View details →", key="btn_pdf_topografia"):
-            abrir_popup_pdf(CAMINHO_PDF_BES, "BES Annual Meeting — Poster Presentation")
+            abrir_popup_pdf(CAMINHO_PDF_BES, "BES Annual Meeting - Poster Presentation")
 
     with p_col2:
         capa_siicusp = gerar_preview_pdf(CAMINHO_PDF_SIICUSP)
@@ -1121,7 +1121,7 @@ if aba_ativa == "📁 Past Projects":
         </div>
         """, unsafe_allow_html=True)
         if st.button("View details →", key="btn_pdf_mdt"):
-            abrir_popup_pdf(CAMINHO_PDF_SIICUSP, "34th SIICUSP — Oral Presentation")
+            abrir_popup_pdf(CAMINHO_PDF_SIICUSP, "34th SIICUSP - Oral Presentation")
 
     with p_col3:
         capa_mapbiomas = gerar_preview_pdf(CAMINHO_PDF_MAPBIOMAS)
@@ -1150,7 +1150,7 @@ if aba_ativa == "📁 Past Projects":
         </div>
         """, unsafe_allow_html=True)
         if st.button("View details →", key="btn_pdf_processamento"):
-            abrir_popup_pdf(CAMINHO_PDF_SBSR, "SBSR — Allometry vs. QSM Biomass Study")
+            abrir_popup_pdf(CAMINHO_PDF_SBSR, "SBSR - Allometry vs. QSM Biomass Study")
 
     with p_col5:
         capa_larm = gerar_preview_pdf(CAMINHO_PDF_LARM)
@@ -1163,7 +1163,7 @@ if aba_ativa == "📁 Past Projects":
         </div>
         """, unsafe_allow_html=True)
         if st.button("View details →", key="btn_pdf_geo"):
-            abrir_popup_pdf(CAMINHO_PDF_LARM, "LARM / IFSA — Remote Sensing and MapBiomas Workshop")
+            abrir_popup_pdf(CAMINHO_PDF_LARM, "LARM / IFSA - Remote Sensing and MapBiomas Workshop")
 
     with p_col6:
         capa_ecologia = gerar_preview_pdf(CAMINHO_PDF_ECOLOGIA)
@@ -1176,7 +1176,7 @@ if aba_ativa == "📁 Past Projects":
         </div>
         """, unsafe_allow_html=True)
         if st.button("View details →", key="btn_pdf_ecologia"):
-            abrir_popup_pdf(CAMINHO_PDF_ECOLOGIA, "Landscape Ecology Workshop — ESALQ/USP")
+            abrir_popup_pdf(CAMINHO_PDF_ECOLOGIA, "Landscape Ecology Workshop - ESALQ/USP")
 
 if aba_ativa == "⛰️ Watershed":
     col_titulo, col_info = st.columns([2, 1])
@@ -1353,9 +1353,9 @@ def renderizar_pdf_certificado_html(caminho_pdf):
         imagens_html = ""
         for num_pagina in range(len(doc)):
             pagina = doc.load_page(num_pagina)
-            pix = pagina.get_pixmap(matrix=fitz.Matrix(2.0, 2.0))
-            img_b64 = base64.b64encode(pix.tobytes("png")).decode("utf-8")
-            imagens_html += f'<img src="data:image/png;base64,{img_b64}" style="width: 92%; height: auto; border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.5); margin-bottom: 16px; display: block;" />'
+            pix = pagina.get_pixmap(matrix=fitz.Matrix(2.0, 2.0), alpha=False)
+            img_b64 = base64.b64encode(pix.tobytes("jpeg", jpg_quality=85)).decode("utf-8")
+            imagens_html += f'<img src="data:image/jpeg;base64,{img_b64}" style="width: 92%; height: auto; border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.5); margin-bottom: 16px; display: block;" />'
         doc.close()
 
         return f"""
@@ -1365,25 +1365,30 @@ def renderizar_pdf_certificado_html(caminho_pdf):
             <script src="https://unpkg.com/@panzoom/panzoom@4.5.1/dist/panzoom.min.js"></script>
             <style>
                 body, html {{ margin: 0; padding: 0; background-color: #0f172a; border-radius: 12px; overflow: hidden; font-family: sans-serif; }}
-                #viewport {{ width: 100%; height: 540px; overflow-y: auto; overflow-x: hidden; box-sizing: border-box; }}
+                #viewport {{ width: 100%; height: 540px; overflow-y: auto !important; overflow-x: hidden; box-sizing: border-box; }}
+                #viewport::-webkit-scrollbar {{ width: 12px; }}
+                #viewport::-webkit-scrollbar-track {{ background: #0f172a; border-radius: 0 12px 12px 0; }}
+                #viewport::-webkit-scrollbar-thumb {{ background: #475569; border-radius: 6px; border: 2px solid #0f172a; }}
+                #viewport::-webkit-scrollbar-thumb:hover {{ background: #38bdf8; }}
                 #zoom-container {{ display: flex; flex-direction: column; align-items: center; padding: 18px 0; transform-origin: center top; }}
-                .dica {{ position: fixed; bottom: 10px; left: 12px; background: rgba(30, 41, 59, 0.9); color: #94a3b8; padding: 5px 10px; border-radius: 6px; font-size: 11px; border: 1px solid #334155; pointer-events: none; }}
-                .btn-reset {{ position: fixed; bottom: 10px; right: 18px; background: #2563eb; color: white; border: none; padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }}
+                .dica {{ position: fixed; bottom: 10px; left: 12px; background: rgba(30, 41, 59, 0.9); color: #94a3b8; padding: 5px 10px; border-radius: 6px; font-size: 11px; border: 1px solid #334155; pointer-events: none; z-index: 99; }}
+                .btn-reset {{ position: fixed; bottom: 10px; right: 18px; background: #2563eb; color: white; border: none; padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; z-index: 99; }}
                 .btn-reset:hover {{ background: #3b82f6; }}
             </style>
         </head>
         <body>
-            <div class="dica">💡 Ctrl + Scroll to Zoom | Drag to pan</div>
+            <div class="dica">💡 Scroll to browse pages | Ctrl + Scroll to Zoom | Drag to pan</div>
             <button class="btn-reset" id="reset-btn">Reset View</button>
             <div id="viewport"><div id="zoom-container">{imagens_html}</div></div>
             <script>
                 const elem = document.getElementById('zoom-container');
                 const viewport = document.getElementById('viewport');
-                const panzoom = Panzoom(elem, {{ maxScale: 5, minScale: 0.6, step: 1.2 }});
+                const panzoom = Panzoom(elem, {{ maxScale: 5, minScale: 0.6, step: 1.2, contain: false, canvas: false, overflow: 'auto' }});
                 viewport.addEventListener('wheel', function(event) {{
                     if (event.ctrlKey) {{
                         event.preventDefault();
-                        panzoom.zoomWithWheel(event);
+                        const fatorSensibilidade = Math.abs(event.deltaY) < 15 ? 1.5 : 0.7;
+                        panzoom.zoomWithWheel(event, {{ step: fatorSensibilidade }});
                     }}
                 }}, {{ passive: false }});
                 document.getElementById('reset-btn').addEventListener('click', () => {{
@@ -1405,7 +1410,25 @@ if aba_ativa == "🏆 Certificates":
 
     CERTIFICADOS = [
         {
-            "titulo": "Oral Presenter — 34th SIICUSP",
+            "titulo": "TOEFL iBT English Proficiency - C1 (100/120)",
+            "instituicao": "Educational Testing Service (ETS)",
+            "data": "19/12/2026",
+            "local": "São Paulo, São Paulo, Brazil",
+            "categoria": "Language Proficiency",
+            "descricao": "Achieved an overall score of 100/120 (5.0/6.0), corresponding to CEFR Level C1 (Advanced English proficiency). Section scores: Listening 6.0/6.0, Writing 5.5/6.0, Speaking 4.5/6.0, and Reading 3.5/6.0.",
+            "arquivo": f"{PASTA_CERTIFICADOS}/toefl.pdf"
+        },
+        {
+            "titulo": "UAV-LiDAR Extension Project - Vassununga State Park",
+            "instituicao": "Federal University of São Carlos (UFSCar - Proex)",
+            "data": "15/12/2026",
+            "local": "Araras, São Paulo, Brazil",
+            "categoria": "Extension Project",
+            "descricao": "Participated in the UFSCar extension project \"Digitizing the Giant Jequitibás of Vassununga State Park\" (Process 23112.021889/2025-63), coordinated by Prof. Dr. Ricardo Augusto Gorne Viani. Responsible for processing UAV-LiDAR data of \"The Patriarch\" <i>(Cariniana legalis)</i> to generate a Quantitative Structure Model (QSM) for volume and biomass estimation and a 3D mesh used to 3D-print a replica gifted to the park manager, as well as processing area-wide LiDAR data to estimate aboveground biomass across the conservation unit.",
+            "arquivo": f"{PASTA_CERTIFICADOS}/Certificado_Jequitibas_Vassununga_assinado.pdf"
+        },
+        {
+            "titulo": "Oral Presenter - 34th SIICUSP",
             "instituicao": "University of São Paulo (ESALQ/USP)",
             "data": "07/10/2026",
             "local": "Piracicaba, São Paulo, Brazil",
@@ -1414,7 +1437,7 @@ if aba_ativa == "🏆 Certificates":
             "arquivo": f"{PASTA_CERTIFICADOS}/siicusp.pdf"
         },
         {
-            "titulo": "Workshop Speaker — Latin American Regional Meeting (LARM / IFSA)",
+            "titulo": "Workshop Speaker - Latin American Regional Meeting (LARM / IFSA)",
             "instituicao": "International Forestry Students' Association (IFSA)",
             "data": "09/08/2026",
             "local": "Piracicaba, São Paulo, Brazil",
@@ -1423,13 +1446,22 @@ if aba_ativa == "🏆 Certificates":
             "arquivo": f"{PASTA_CERTIFICADOS}/larm_ifsa_2026.pdf"
         },
         {
-            "titulo": "Presenter — MapBiomas User Summit 2026",
+            "titulo": "Presenter - MapBiomas User Summit 2026",
             "instituicao": "Instituto de Apoio ao MapBiomas (INSPER)",
             "data": "08/07/2026 - 09/07/2026",
             "local": "São Paulo, São Paulo, Brazil",
             "categoria": "Conference",
             "descricao": "Attended the MapBiomas User Summit 2026, organized by the Instituto de Apoio ao MapBiomas at INSPER in São Paulo. Presented the research work entitled \"Integrating native vegetation deficits into the modeling of ecological corridors between Protected Areas in Brazil\" during the Landscape Ecology and Regional Scale Conservation session.",
             "arquivo": f"{PASTA_CERTIFICADOS}/mapbiomas_summit_2026.pdf"
+        },
+        {
+            "titulo": "FAPESP Research Fellowships - Scientific Initiation and BEPE (UPM)",
+            "instituicao": "São Paulo Research Foundation (FAPESP) | ESALQ/USP and UPM",
+            "data": "01/03/2025 - 17/05/2026",
+            "local": "Piracicaba, Brazil and Madrid, Spain",
+            "categoria": "Research Fellowship",
+            "descricao": "Awarded two exclusive-dedication FAPESP fellowships under the supervision of Prof. Dr. Matheus Pinheiro Ferreira (ESALQ/USP): (1) Scientific Initiation in Brazil (Process 2024/16062-0; Mar–Aug 2025 and Jan–May 2026) on integrating environmental compensations and native vegetation (LPVN) deficits into ecological corridor modeling between conservation units; and (2) Research Internship Abroad - BEPE/RIA (Process 2025/07024-0; Sep–Dec 2025) at Universidad Politécnica de Madrid, Spain, supervised by Prof. Dr. Santiago Saura Martínez de Toda, applying Conefor to model ecological corridors between conservation units in Brazil.",
+            "arquivo": f"{PASTA_CERTIFICADOS}/certificado_fapesp.pdf"
         },
         {
             "titulo": "Landscape Ecology Modeling Workshop Speaker",
@@ -1441,7 +1473,25 @@ if aba_ativa == "🏆 Certificates":
             "arquivo": f"{PASTA_CERTIFICADOS}/landscape_ecology_workshop_2026.pdf"
         },
         {
-            "titulo": "Poster Presenter — British Ecological Society Annual Meeting",
+            "titulo": "RPAS / Drone Geotechnologies Applied to Forest Resources (20h)",
+            "instituicao": "CePE-Geo / Rede Floresta",
+            "data": "05/03/2026",
+            "local": "Piracicaba, São Paulo, Brazil",
+            "categoria": "Technical Training",
+            "descricao": "Completed a 20-hour training course on Remotely Piloted Aircraft Systems (RPAS) applied to forest resources, instructed by Dr. Paulo Guilherme Molin and coordinated by Dr. Pedro Henrique Santin Brancalion. Covered RPAS fundamentals, onboard sensors, applied legislation, mission planning, environmental monitoring applications, and practical flight planning and drone execution for geospatial data acquisition.",
+            "arquivo": f"{PASTA_CERTIFICADOS}/Drone_Certificate.pdf"
+        },
+        {
+            "titulo": "Geotechnologies Training: GNSS, Total Station and Leveling (15h)",
+            "instituicao": "CePE-Geo / UFSCar (Lagoa do Sino)",
+            "data": "25/02/2026",
+            "local": "UFSCar Lagoa do Sino, São Paulo, Brazil",
+            "categoria": "Technical Training",
+            "descricao": "Completed a 15-hour theoretical and practical training course in geotechnologies offered by CePE-Geo at UFSCar/LS and taught by Dra. Melodie Kern Sarubo Dorth (coordinated by Dr. Paulo Guilherme Molin). Covered topographic surveys, GNSS positioning, total station operation, leveling, and georeferencing techniques.",
+            "arquivo": f"{PASTA_CERTIFICADOS}/GNSS_Certificate.pdf"
+        },
+        {
+            "titulo": "Poster Presenter - British Ecological Society Annual Meeting",
             "instituicao": "British Ecological Society (BES)",
             "data": "16/12/2025 - 19/12/2025",
             "local": "Edinburgh, Scotland",
@@ -1459,7 +1509,7 @@ if aba_ativa == "🏆 Certificates":
             "arquivo": f"{PASTA_CERTIFICADOS}/gade.pdf"
         },
         {
-            "titulo": "Organizing Coordinator — 10th Workshop on Forest Restoration",
+            "titulo": "Organizing Coordinator - 10th Workshop on Forest Restoration",
             "instituicao": "Luiz de Queiroz College of Agriculture (ESALQ/USP)",
             "data": "25/08/2023 - 27/08/2023",
             "local": "Piracicaba, São Paulo, Brazil",
@@ -1468,7 +1518,16 @@ if aba_ativa == "🏆 Certificates":
             "arquivo": f"{PASTA_CERTIFICADOS}/10th_workshop_restoration_2023.pdf"
         },
         {
-            "titulo": "Organizing Committee — 9th Workshop on Forest Restoration",
+            "titulo": "NewFor Project - Forest Inventory Field Training (64h)",
+            "instituicao": "Tropical Silviculture Laboratory (LASTROP — ESALQ/USP)",
+            "data": "01/03/2023 - 10/03/2023",
+            "local": "Piracicaba, São Paulo, Brazil",
+            "categoria": "Field Training",
+            "descricao": "Completed 64 hours of field training linked to the FAPESP thematic project \"NewFor\" at LASTROP (ESALQ/USP), coordinated by Prof. Dr. Pedro Brancalion. Activities covered forest inventory protocols, forest mensuration, collection and preparation of botanical material for taxonomic identification, chemical and structural soil sampling, and measurement of ecological attributes in forest plots.",
+            "arquivo": f"{PASTA_CERTIFICADOS}/Certificado_NewFor.pdf"
+        },
+        {
+            "titulo": "Organizing Committee - 9th Workshop on Forest Restoration",
             "instituicao": "Luiz de Queiroz College of Agriculture (ESALQ/USP)",
             "data": "23/09/2022 - 25/09/2022",
             "local": "Piracicaba, São Paulo, Brazil",
